@@ -97,8 +97,8 @@ export default function HomePage() {
       {/* Fixed DBF Navigation */}
       <nav className="fixed top-0 left-0 right-0 bg-white border-b border-border z-50 h-12">
         <div className="flex items-center justify-between px-6 h-full">
-          <div className="flex items-center space-x-8">
-            <div className="font-newspaper font-bold text-lg" data-testid="logo-dbf">DBF</div>
+          <div className="font-newspaper font-bold text-lg" data-testid="logo-dbf">DBF</div>
+          <div className="flex items-center space-x-6">
             <div className="hidden md:flex space-x-6 text-sm font-body">
               <a href="#" className="hover:text-gray-600" data-testid="link-capabilities">Capabilities</a>
               <a href="#" className="hover:text-gray-600" data-testid="link-learn-dbf">Learn DBF</a>
@@ -106,10 +106,10 @@ export default function HomePage() {
               <a href="#" className="hover:text-gray-600" data-testid="link-dbf-hikari">DBF Hikari</a>
               <a href="#" className="hover:text-gray-600" data-testid="link-enterprise">Enterprise</a>
             </div>
+            <button className="bg-black text-white px-4 py-2 text-sm font-medium rounded" data-testid="button-get-started">
+              GET STARTED
+            </button>
           </div>
-          <button className="bg-black text-white px-4 py-2 text-sm font-medium rounded" data-testid="button-get-started">
-            GET STARTED
-          </button>
         </div>
       </nav>
 
@@ -123,7 +123,7 @@ export default function HomePage() {
             The Leading Publication on Urban Technology
           </p>
           <div className="flex justify-between items-center mt-2">
-            <p className="font-body text-xs text-gray-400" data-testid="text-current-date">
+            <p className="font-body text-xs text-gray-400 pl-4" data-testid="text-current-date">
               Friday, August 29, 2025 | Issue No. 247
             </p>
             <div className="flex items-center space-x-4">
@@ -157,60 +157,43 @@ export default function HomePage() {
                 onClick={() => setSelectedSection('technology')}
                 data-testid="filter-technology"
               >
-                🔧 Technology
+                Technology
               </div>
               <div 
                 className={`section-filter font-body ${selectedSection === 'urban' ? 'active' : ''}`}
                 onClick={() => setSelectedSection('urban')}
                 data-testid="filter-urban"
               >
-                🏙️ Urban
+                Urban
               </div>
               <div 
                 className={`section-filter font-body ${selectedSection === 'research' ? 'active' : ''}`}
                 onClick={() => setSelectedSection('research')}
                 data-testid="filter-research"
               >
-                🔬 Research
+                Research
               </div>
               <div 
                 className={`section-filter font-body ${selectedSection === 'latest-ai' ? 'active' : ''}`}
                 onClick={() => setSelectedSection('latest-ai')}
                 data-testid="filter-ai"
               >
-                🤖 Latest AI
+                Latest AI
               </div>
               <div 
                 className={`section-filter font-body ${selectedSection === 'memes' ? 'active' : ''}`}
                 onClick={() => setSelectedSection('memes')}
                 data-testid="filter-memes"
               >
-                😄 Memes
+                Memes
               </div>
               <div 
                 className={`section-filter font-body ${selectedSection === 'dbf' ? 'active' : ''}`}
                 onClick={() => setSelectedSection('dbf')}
                 data-testid="filter-dbf"
               >
-                📰 From DBF
+                From DBF
               </div>
-            </div>
-
-            {/* Newsletter subscription */}
-            <div className="mt-8 p-4 bg-secondary rounded">
-              <h4 className="font-newspaper font-semibold text-sm mb-2" data-testid="heading-newsletter">Stay Updated</h4>
-              <p className="text-xs text-muted-foreground mb-3" data-testid="text-newsletter-description">
-                Get bi-daily insights delivered to your inbox
-              </p>
-              <input 
-                type="email" 
-                placeholder="Enter your email" 
-                className="w-full p-2 text-xs border border-input rounded mb-2"
-                data-testid="input-newsletter-email"
-              />
-              <button className="w-full bg-black text-white py-2 text-xs font-medium rounded" data-testid="button-subscribe">
-                Subscribe Now
-              </button>
             </div>
           </div>
         </aside>
