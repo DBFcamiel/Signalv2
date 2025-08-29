@@ -1,0 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 255 255 255;
+  --foreground: 0 0 0;
+  --muted: 245 245 245;
+  --muted-foreground: 115 115 115;
+  --border: 229 229 229;
+}
+
+.dark {
+  --background: 0 0 0;
+  --foreground: 255 255 255;
+  --muted: 38 38 38;
+  --muted-foreground: 163 163 163;
+  --border: 38 38 38;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.newspaper-title {
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+/* Strong halftone dot pattern effect - much more visible */
+.halftone-image {
+  position: relative;
+  overflow: hidden;
+  background: #f0f0f0;
+}
+
+.halftone-image::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(0,0,0,0.8) 3px, transparent 3px),
+    radial-gradient(circle at 75% 75%, rgba(0,0,0,0.7) 2.5px, transparent 2.5px),
+    radial-gradient(circle at 25% 75%, rgba(0,0,0,0.75) 2.8px, transparent 2.8px),
+    radial-gradient(circle at 75% 25%, rgba(0,0,0,0.72) 2.6px, transparent 2.6px),
+    radial-gradient(circle at 50% 50%, rgba(0,0,0,0.6) 2px, transparent 2px);
+  background-size: 6px 6px, 5px 5px, 6px 6px, 5px 5px, 4px 4px;
+  background-position: 0 0, 3px 3px, 1px 4px, 4px 1px, 2px 2px;
+  pointer-events: none;
+  z-index: 2;
+  mix-blend-mode: multiply;
+}
+
+.halftone-image img {
+  filter: grayscale(100%) contrast(1.4) brightness(1.1);
+  position: relative;
+  z-index: 1;
+}
+
+/* Even stronger dot pattern for emphasis */
+.halftone-strong::before {
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(0,0,0,0.9) 3.5px, transparent 3.5px),
+    radial-gradient(circle at 75% 75%, rgba(0,0,0,0.8) 3px, transparent 3px),
+    radial-gradient(circle at 25% 75%, rgba(0,0,0,0.85) 3.2px, transparent 3.2px),
+    radial-gradient(circle at 75% 25%, rgba(0,0,0,0.82) 3.1px, transparent 3.1px),
+    radial-gradient(circle at 50% 50%, rgba(0,0,0,0.7) 2.5px, transparent 2.5px);
+  background-size: 5px 5px, 4px 4px, 5px 5px, 4px 4px, 3px 3px;
+}
