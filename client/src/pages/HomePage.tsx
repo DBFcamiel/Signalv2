@@ -1,75 +1,78 @@
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { ThumbsUp, ThumbsDown, ZoomIn, ZoomOut } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Article } from '../../../shared/schema';
-import { queryClient, apiRequest } from '../lib/queryClient';
-import { useState } from 'react';
-
-const categories = [
-  'Technology', 'Urban Systems', 'Research', 'Latest AI', 'Memes', 'From DBF',
-  'Climate', 'Energy', 'Transport', 'Housing', 'Policy', 'Data Analytics', 
-  'Smart Cities', 'IoT', 'Sustainability', 'Innovation', 'Architecture', 'Planning',
-  'Infrastructure', 'Mobility', 'Digital Twin', 'Sensors', 'Automation', 'Green Tech', 'Future Cities'
-];
+import NewspaperGrid from '../components/NewspaperGrid';
+import ZoomControls from '../components/ZoomControls';
 
 const loremTitles = [
-  'Lorem Ipsum Dolor Sit Amet Consectetur',
-  'Adipiscing Elit Sed Do Eiusmod Tempor',
-  'Incididunt Ut Labore Et Dolore Magna',
-  'Aliqua Enim Ad Minim Veniam Quis',
-  'Nostrud Exercitation Ullamco Laboris',
-  'Nisi Ut Aliquip Ex Ea Commodo',
-  'Consequat Duis Aute Irure Dolor',
-  'Reprehenderit Voluptate Velit Esse',
-  'Cillum Dolore Eu Fugiat Nulla',
-  'Pariatur Excepteur Sint Occaecat'
+  'Smart Cities Protocol Transforms Urban Infrastructure Management Systems',
+  'Artificial Intelligence Revolutionizes Traffic Flow Optimization Across Metropolitan Areas',
+  'Green Building Standards Achieve New Sustainability Milestones in Construction Industry',
+  'Digital Twin Technology Advances Urban Planning and Development Processes',
+  'IoT Sensor Networks Enable Real-Time Environmental Monitoring Solutions',
+  'Renewable Energy Integration Enhances Smart Grid Efficiency and Reliability',
+  'Autonomous Vehicle Testing Progresses in Controlled Urban Environments',
+  'Data Analytics Platform Improves City Resource Allocation and Management',
+  'Blockchain Implementation Secures Municipal Transaction Processing Systems',
+  'Machine Learning Algorithms Optimize Public Transportation Scheduling Systems',
+  'Vertical Farming Solutions Address Urban Food Security Challenges',
+  'Waste Management Technology Reduces Environmental Impact Through Innovation',
+  'Smart Lighting Systems Reduce Energy Consumption in Urban Centers',
+  'Air Quality Monitoring Networks Provide Real-Time Pollution Data',
+  'Public Wi-Fi Infrastructure Enhances Digital Connectivity Across Cities'
 ];
 
+const loremExcerpts = [
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+  'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+  'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+  'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+  'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.',
+  'Totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt.',
+  'Explicabo nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.',
+  'Sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt neque porro.',
+  'Quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.',
+  'Sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam.'
+];
+
+const categories = ['technology', 'urban', 'research', 'latest-ai', 'memes', 'dbf'];
+const authors = ['Tech Reporter', 'Urban Correspondent', 'Research Team', 'AI Analyst', 'Meme Editor', 'DBF Staff'];
+
 export default function HomePage() {
-  const [zoomLevel, setZoomLevel] = useState(1); // 1 = normal, 0.5 = zoomed out, 2 = zoomed in
+  const [zoomLevel, setZoomLevel] = useState(1);
+  const [panX, setPanX] = useState(0);
+  const [panY, setPanY] = useState(0);
+  const [selectedSection, setSelectedSection] = useState('all');
 
   const { data: articles = [], isLoading } = useQuery<Article[]>({
     queryKey: ['/api/articles'],
   });
 
-  const voteMutation = useMutation({
-    mutationFn: ({ articleId, type }: { articleId: string; type: 'up' | 'down' }) =>
-      apiRequest(`/api/articles/${articleId}/vote`, {
-        method: 'POST',
-        body: JSON.stringify({ type }),
-      }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/articles'] });
-    },
-  });
-
-  const handleVote = (articleId: string, type: 'up' | 'down') => {
-    voteMutation.mutate({ articleId, type });
-  };
-
-  const handleZoom = (direction: 'in' | 'out') => {
-    if (direction === 'out' && zoomLevel > 0.2) {
-      setZoomLevel(prev => Math.max(0.2, prev - 0.1));
-    } else if (direction === 'in' && zoomLevel < 2) {
-      setZoomLevel(prev => Math.min(2, prev + 0.1));
-    }
-  };
-
-  // Generate lorem ipsum articles for the infinite newspaper
-  const generateLoremArticles = () => {
+  // Generate lorem ipsum articles to fill the 25x25 grid
+  const generateLoremArticles = (): Article[] => {
     const allArticles = [...articles];
-    for (let i = 0; i < 625; i++) { // 25x25 grid
+    
+    // Fill remaining slots up to 625 (25x25)
+    for (let i = articles.length; i < 625; i++) {
       const titleIndex = i % loremTitles.length;
+      const excerptIndex = i % loremExcerpts.length;
+      const categoryIndex = i % categories.length;
+      const authorIndex = i % authors.length;
+      
       allArticles.push({
         id: `lorem-${i}`,
         title: loremTitles[titleIndex],
-        excerpt: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.',
-        category: 'technology' as any,
+        excerpt: loremExcerpts[excerptIndex],
+        category: categories[categoryIndex],
         importance: Math.floor(Math.random() * 4) + 1,
-        content: 'Lorem ipsum content',
-        author: 'Lorem Author',
+        content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        author: authors[authorIndex],
         publishedAt: new Date().toISOString(),
-        upvotes: Math.floor(Math.random() * 50),
-        downvotes: Math.floor(Math.random() * 10),
+        upvotes: Math.floor(Math.random() * 300) + 10,
+        downvotes: Math.floor(Math.random() * 30) + 1,
+        imageUrl: null,
+        columnPosition: null,
+        rowPosition: null,
       });
     }
     return allArticles;
@@ -77,192 +80,159 @@ export default function HomePage() {
 
   const allArticles = generateLoremArticles();
 
+  const filteredArticles = selectedSection === 'all' 
+    ? allArticles 
+    : allArticles.filter(article => article.category === selectedSection);
+
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-lg">Loading...</div>
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="text-lg font-newspaper">Loading UrbanTech Insight Platform...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* DBF Top Navigation - Fixed */}
-      <nav className="bg-white border-b border-gray-300 py-2">
-        <div className="max-w-full mx-auto px-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <div className="bg-black text-white px-3 py-1 font-bold text-sm">
-                DBF
-              </div>
-            </div>
-            <div className="flex items-center space-x-8 text-sm">
-              <a href="#" className="text-gray-700 hover:text-black">Capabilities</a>
-              <a href="#" className="text-gray-700 hover:text-black">Learn DBF</a>
-              <a href="#" className="text-gray-700 hover:text-black">Company</a>
-              <a href="#" className="text-gray-700 hover:text-black">DBF Hikari</a>
-              <a href="#" className="text-gray-700 hover:text-black">Enterprise</a>
-              <div className="bg-black text-white px-3 py-1 text-xs">GET STARTED</div>
+    <div className="min-h-screen bg-background">
+      {/* Fixed DBF Navigation */}
+      <nav className="fixed top-0 left-0 right-0 bg-white border-b border-border z-50 h-12">
+        <div className="flex items-center justify-between px-6 h-full">
+          <div className="flex items-center space-x-8">
+            <div className="font-newspaper font-bold text-lg" data-testid="logo-dbf">DBF</div>
+            <div className="hidden md:flex space-x-6 text-sm font-body">
+              <a href="#" className="hover:text-gray-600" data-testid="link-capabilities">Capabilities</a>
+              <a href="#" className="hover:text-gray-600" data-testid="link-learn-dbf">Learn DBF</a>
+              <a href="#" className="hover:text-gray-600" data-testid="link-company">Company</a>
+              <a href="#" className="hover:text-gray-600" data-testid="link-dbf-hikari">DBF Hikari</a>
+              <a href="#" className="hover:text-gray-600" data-testid="link-enterprise">Enterprise</a>
             </div>
           </div>
+          <button className="bg-black text-white px-4 py-2 text-sm font-medium rounded" data-testid="button-get-started">
+            GET STARTED
+          </button>
         </div>
       </nav>
 
-      {/* Inverted Header Section - Fixed */}
-      <header className="bg-black text-white py-6">
-        <div className="max-w-full mx-auto px-4">
-          <h1 className="text-5xl font-bold text-center mb-2 newspaper-title">
+      {/* Fixed Platform Header with Inverted Colors */}
+      <header className="fixed top-12 left-0 right-0 bg-black text-white z-40 h-24">
+        <div className="px-6 py-4">
+          <h1 className="font-newspaper font-bold text-3xl mb-1" data-testid="heading-platform-title">
             UrbanTech Insight Platform
           </h1>
-          <p className="text-center text-gray-300">
+          <p className="font-body text-gray-300 text-sm" data-testid="text-platform-tagline">
             The Leading Publication on Urban Technology
           </p>
-          <div className="text-center text-sm text-gray-400 mt-2">
-            Friday, August 29, 2025 | Issue No. 247
-          </div>
-          
-          {/* Navigation Menu - Fixed */}
-          <nav className="mt-4">
-            <div className="flex justify-center space-x-8 text-sm">
-              <a href="#" className="text-white hover:text-gray-300">Latest</a>
-              <a href="#" className="text-white hover:text-gray-300">Research</a>
-              <a href="#" className="text-white hover:text-gray-300">Technology</a>
-              <a href="#" className="text-white hover:text-gray-300">Urban</a>
-              <a href="#" className="text-white hover:text-gray-300">About</a>
-              <div className="text-white">👤 Editor Login</div>
+          <div className="flex justify-between items-center mt-2">
+            <p className="font-body text-xs text-gray-400" data-testid="text-current-date">
+              Friday, August 29, 2025 | Issue No. 247
+            </p>
+            <div className="flex items-center space-x-4">
+              <button className="bg-white text-black px-3 py-1 text-xs font-medium rounded" data-testid="button-follow">
+                Follow
+              </button>
+              <a href="/admin" className="text-white text-xs hover:text-gray-300" data-testid="link-editor-login">
+                Editor Login
+              </a>
             </div>
-          </nav>
+          </div>
         </div>
       </header>
 
-      {/* Zoom Controls - Fixed */}
-      <div className="fixed top-4 right-4 z-50 flex gap-2 bg-white shadow-lg rounded p-2">
-        <button
-          onClick={() => handleZoom('out')}
-          className="p-2 hover:bg-gray-100 rounded"
-          data-testid="button-zoom-out"
-        >
-          <ZoomOut size={16} />
-        </button>
-        <span className="px-2 py-2 text-sm">{Math.round(zoomLevel * 100)}%</span>
-        <button
-          onClick={() => handleZoom('in')}
-          className="p-2 hover:bg-gray-100 rounded"
-          data-testid="button-zoom-in"
-        >
-          <ZoomIn size={16} />
-        </button>
-      </div>
+      {/* Main Layout */}
+      <div className="pt-36 flex">
+        {/* Fixed Sections Sidebar */}
+        <aside className="fixed-sidebar bg-white border-r border-border">
+          <div className="p-4">
+            <h3 className="font-newspaper font-semibold text-lg mb-4" data-testid="heading-sections">Sections</h3>
+            <div className="space-y-1">
+              <div 
+                className={`section-filter font-body ${selectedSection === 'all' ? 'active' : ''}`}
+                onClick={() => setSelectedSection('all')}
+                data-testid="filter-all"
+              >
+                All Stories
+              </div>
+              <div 
+                className={`section-filter font-body ${selectedSection === 'technology' ? 'active' : ''}`}
+                onClick={() => setSelectedSection('technology')}
+                data-testid="filter-technology"
+              >
+                🔧 Technology
+              </div>
+              <div 
+                className={`section-filter font-body ${selectedSection === 'urban' ? 'active' : ''}`}
+                onClick={() => setSelectedSection('urban')}
+                data-testid="filter-urban"
+              >
+                🏙️ Urban
+              </div>
+              <div 
+                className={`section-filter font-body ${selectedSection === 'research' ? 'active' : ''}`}
+                onClick={() => setSelectedSection('research')}
+                data-testid="filter-research"
+              >
+                🔬 Research
+              </div>
+              <div 
+                className={`section-filter font-body ${selectedSection === 'latest-ai' ? 'active' : ''}`}
+                onClick={() => setSelectedSection('latest-ai')}
+                data-testid="filter-ai"
+              >
+                🤖 Latest AI
+              </div>
+              <div 
+                className={`section-filter font-body ${selectedSection === 'memes' ? 'active' : ''}`}
+                onClick={() => setSelectedSection('memes')}
+                data-testid="filter-memes"
+              >
+                😄 Memes
+              </div>
+              <div 
+                className={`section-filter font-body ${selectedSection === 'dbf' ? 'active' : ''}`}
+                onClick={() => setSelectedSection('dbf')}
+                data-testid="filter-dbf"
+              >
+                📰 From DBF
+              </div>
+            </div>
 
-      {/* Main Layout - Fixed container */}
-      <div className="flex">
-        {/* Sections Sidebar - Fixed */}
-        <div className="w-48 bg-white border-r border-gray-300 min-h-screen p-4">
-          <h2 className="font-semibold text-lg mb-4 newspaper-title">Sections</h2>
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <span>🔧</span>
-              <span className="text-sm">Technology</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span>🏢</span>
-              <span className="text-sm">Urban</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span>🔬</span>
-              <span className="text-sm">Research</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span>🤖</span>
-              <span className="text-sm">Latest AI</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span>😄</span>
-              <span className="text-sm">Memes</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span>📋</span>
-              <span className="text-sm">From DBF</span>
+            {/* Newsletter subscription */}
+            <div className="mt-8 p-4 bg-secondary rounded">
+              <h4 className="font-newspaper font-semibold text-sm mb-2" data-testid="heading-newsletter">Stay Updated</h4>
+              <p className="text-xs text-muted-foreground mb-3" data-testid="text-newsletter-description">
+                Get bi-daily insights delivered to your inbox
+              </p>
+              <input 
+                type="email" 
+                placeholder="Enter your email" 
+                className="w-full p-2 text-xs border border-input rounded mb-2"
+                data-testid="input-newsletter-email"
+              />
+              <button className="w-full bg-black text-white py-2 text-xs font-medium rounded" data-testid="button-subscribe">
+                Subscribe Now
+              </button>
             </div>
           </div>
-        </div>
+        </aside>
 
-        {/* Scalable Articles Grid Area - This is the pink box area */}
-        <div className="flex-1 overflow-hidden">
-          <div 
-            className="overflow-auto h-screen"
-            style={{ 
-              transform: `scale(${zoomLevel})`,
-              transformOrigin: 'top left',
-              width: `${100/zoomLevel}%`,
-              height: `${100/zoomLevel}%`
+        {/* Zoomable Content Area */}
+        <main className="ml-48 flex-1">
+          <ZoomControls 
+            zoomLevel={zoomLevel}
+            onZoomChange={setZoomLevel}
+          />
+          
+          <NewspaperGrid 
+            articles={filteredArticles}
+            zoomLevel={zoomLevel}
+            panX={panX}
+            panY={panY}
+            onPanChange={(x, y) => {
+              setPanX(x);
+              setPanY(y);
             }}
-          >
-            <div className="grid grid-cols-25 gap-1 bg-gray-100 p-2" style={{ minWidth: '6000px', minHeight: '6000px' }}>
-              {/* Generate 25x25 grid of articles */}
-              {Array.from({ length: 625 }, (_, index) => {
-                const article = allArticles[index];
-                if (!article) {
-                  return (
-                    <div key={index} className="bg-white border border-gray-200 p-2 min-h-24">
-                      <div className="w-full h-12 bg-gray-300 mb-2 halftone-image">
-                        <div className="w-full h-full bg-gray-400"></div>
-                      </div>
-                      <div className="h-2 bg-gray-300 mb-1"></div>
-                      <div className="h-2 bg-gray-200"></div>
-                    </div>
-                  );
-                }
-
-                return (
-                  <div key={index} className="bg-white border border-gray-200 p-2">
-                    {/* Gray box placeholder image with strong halftone */}
-                    <div className="halftone-image halftone-strong w-full h-12 mb-2 bg-gray-300">
-                      <div className="w-full h-full bg-gray-400"></div>
-                    </div>
-
-                    {/* Article content - readable even when zoomed out */}
-                    <h4 
-                      className="font-bold text-black mb-1 newspaper-title leading-tight"
-                      style={{ fontSize: `${Math.max(10, 12/zoomLevel)}px` }}
-                    >
-                      {article.title}
-                    </h4>
-                    <p 
-                      className="text-gray-700 mb-2 leading-tight"
-                      style={{ fontSize: `${Math.max(8, 10/zoomLevel)}px` }}
-                    >
-                      {article.excerpt}
-                    </p>
-                    
-                    {/* Voting and metadata */}
-                    <div className="flex items-center justify-between" style={{ fontSize: `${Math.max(6, 8/zoomLevel)}px` }}>
-                      <span className="text-gray-500">{article.author}</span>
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => handleVote(article.id, 'up')}
-                          className="flex items-center gap-1 hover:text-green-600"
-                          data-testid={`button-upvote-${article.id}`}
-                        >
-                          <ThumbsUp size={Math.max(8, 10/zoomLevel)} />
-                          <span data-testid={`text-upvotes-${article.id}`}>{article.upvotes}</span>
-                        </button>
-                        <button
-                          onClick={() => handleVote(article.id, 'down')}
-                          className="flex items-center gap-1 hover:text-red-600"
-                          data-testid={`button-downvote-${article.id}`}
-                        >
-                          <ThumbsDown size={Math.max(8, 10/zoomLevel)} />
-                          <span data-testid={`text-downvotes-${article.id}`}>{article.downvotes}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+          />
+        </main>
       </div>
     </div>
   );

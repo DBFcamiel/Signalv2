@@ -1,40 +1,43 @@
-import { z } from 'zod';
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, integer, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
 
-export const ArticleSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  excerpt: z.string(),
-  category: z.enum(['technology', 'urban', 'research', 'latest-ai', 'memes', 'dbf']),
-  importance: z.number().min(1).max(4), // 1-4, where 4 spans most columns
-  imageUrl: z.string().optional(),
-  content: z.string(),
-  author: z.string().optional(),
-  publishedAt: z.string(),
-  upvotes: z.number().default(0),
-  downvotes: z.number().default(0),
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
 });
 
-export const ArticleInsertSchema = z.object({
-  title: z.string().min(1, "Title is required"),
-  excerpt: z.string().min(1, "Excerpt is required"),
-  category: z.enum(['technology', 'urban', 'research', 'latest-ai', 'memes', 'dbf']),
-  importance: z.number().min(1).max(4),
-  imageUrl: z.string().optional(),
-  content: z.string().min(1, "Content is required"),
-  author: z.string().optional(),
-  publishedAt: z.string(),
+export const articles = pgTable("articles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  excerpt: text("excerpt").notNull(),
+  content: text("content").notNull(),
+  category: varchar("category").notNull(),
+  importance: integer("importance").notNull().default(1), // 1-4, 4 = major headline
+  imageUrl: text("image_url"),
+  author: text("author").notNull(),
+  publishedAt: timestamp("published_at").notNull().defaultNow(),
+  upvotes: integer("upvotes").notNull().default(0),
+  downvotes: integer("downvotes").notNull().default(0),
+  columnPosition: integer("column_position"),
+  rowPosition: integer("row_position"),
 });
 
-export const VoteSchema = z.object({
-  articleId: z.string(),
-  type: z.enum(['up', 'down']),
+export const insertUserSchema = createInsertSchema(users).pick({
+  username: true,
+  password: true,
 });
 
-export const EmailSubscriptionSchema = z.object({
-  email: z.string().email("Please enter a valid email address"),
+export const insertArticleSchema = createInsertSchema(articles).omit({
+  id: true,
+  publishedAt: true,
+  upvotes: true,
+  downvotes: true,
 });
 
-export type Article = z.infer<typeof ArticleSchema>;
-export type ArticleInsert = z.infer<typeof ArticleInsertSchema>;
-export type Vote = z.infer<typeof VoteSchema>;
-export type EmailSubscription = z.infer<typeof EmailSubscriptionSchema>;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
+export type Article = typeof articles.$inferSelect;
+export type InsertArticle = z.infer<typeof insertArticleSchema>;

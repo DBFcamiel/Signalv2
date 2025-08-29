@@ -4,71 +4,199 @@
 @tailwind utilities;
 
 :root {
-  --background: 255 255 255;
-  --foreground: 0 0 0;
-  --muted: 245 245 245;
-  --muted-foreground: 115 115 115;
-  --border: 229 229 229;
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(0, 0%, 0%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(0, 0%, 0%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(0, 0%, 0%);
+  --primary: hsl(0, 0%, 0%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(0, 0%, 96%);
+  --secondary-foreground: hsl(0, 0%, 20%);
+  --muted: hsl(0, 0%, 90%);
+  --muted-foreground: hsl(0, 0%, 40%);
+  --accent: hsl(0, 0%, 96%);
+  --accent-foreground: hsl(0, 0%, 20%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --border: hsl(0, 0%, 89%);
+  --input: hsl(0, 0%, 89%);
+  --ring: hsl(0, 0%, 0%);
+  --radius: 0.5rem;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: 'IBM Plex Sans', serif;
+  --font-mono: 'IBM Plex Sans', monospace;
 }
 
 .dark {
-  --background: 0 0 0;
-  --foreground: 255 255 255;
-  --muted: 38 38 38;
-  --muted-foreground: 163 163 163;
-  --border: 38 38 38;
+  --background: hsl(0, 0%, 0%);
+  --foreground: hsl(0, 0%, 100%);
+  --card: hsl(0, 0%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --popover: hsl(0, 0%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --primary: hsl(0, 0%, 98%);
+  --primary-foreground: hsl(0, 0%, 9%);
+  --secondary: hsl(0, 0%, 14.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --muted: hsl(0, 0%, 14.9%);
+  --muted-foreground: hsl(0, 0%, 63.9%);
+  --accent: hsl(0, 0%, 14.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --border: hsl(0, 0%, 14.9%);
+  --input: hsl(0, 0%, 14.9%);
+  --ring: hsl(0, 0%, 83.1%);
 }
 
-body {
-  font-family: 'Inter', sans-serif;
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: var(--font-sans);
+    background-color: white;
+    color: black;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .font-newspaper {
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+
+  .font-body {
+    font-family: 'Inter', sans-serif;
+  }
 }
 
-.newspaper-title {
-  font-family: 'IBM Plex Sans', sans-serif;
-}
-
-/* Strong halftone dot pattern effect - much more visible */
-.halftone-image {
+/* Halftone effect for placeholder images */
+.halftone-effect {
+  background-image: radial-gradient(circle, #666 1px, transparent 1px);
+  background-size: 8px 8px;
+  background-color: #e5e5e5;
   position: relative;
-  overflow: hidden;
-  background: #f0f0f0;
 }
 
-.halftone-image::before {
-  content: '';
-  position: absolute;
+.halftone-strong {
+  background-image: radial-gradient(circle, #555 1.5px, transparent 1.5px);
+  background-size: 6px 6px;
+  background-color: #d5d5d5;
+}
+
+/* Grid system for 25x25 layout */
+.newspaper-grid {
+  display: grid;
+  grid-template-columns: repeat(25, 1fr);
+  gap: 16px;
+  transform-origin: 0 0;
+  transition: transform 0.3s ease;
+  min-width: 6000px;
+  min-height: 6000px;
+  padding: 24px;
+}
+
+/* Article card sizing based on importance */
+.article-span-1 {
+  grid-column: span 1;
+}
+
+.article-span-2 {
+  grid-column: span 2;
+}
+
+.article-span-3 {
+  grid-column: span 3;
+}
+
+.article-span-4 {
+  grid-column: span 4;
+}
+
+/* Zoomable container */
+.zoomable-container {
+  overflow: hidden;
+  position: relative;
+  height: calc(100vh - 180px);
+  cursor: grab;
+}
+
+.zoomable-container:active {
+  cursor: grabbing;
+}
+
+/* Fixed UI elements */
+.fixed-header {
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
-  background-image: 
-    radial-gradient(circle at 25% 25%, rgba(0,0,0,0.8) 3px, transparent 3px),
-    radial-gradient(circle at 75% 75%, rgba(0,0,0,0.7) 2.5px, transparent 2.5px),
-    radial-gradient(circle at 25% 75%, rgba(0,0,0,0.75) 2.8px, transparent 2.8px),
-    radial-gradient(circle at 75% 25%, rgba(0,0,0,0.72) 2.6px, transparent 2.6px),
-    radial-gradient(circle at 50% 50%, rgba(0,0,0,0.6) 2px, transparent 2px);
-  background-size: 6px 6px, 5px 5px, 6px 6px, 5px 5px, 4px 4px;
-  background-position: 0 0, 3px 3px, 1px 4px, 4px 1px, 2px 2px;
-  pointer-events: none;
-  z-index: 2;
-  mix-blend-mode: multiply;
+  z-index: 50;
 }
 
-.halftone-image img {
-  filter: grayscale(100%) contrast(1.4) brightness(1.1);
-  position: relative;
-  z-index: 1;
+.fixed-sidebar {
+  position: fixed;
+  left: 0;
+  top: 144px;
+  width: 192px;
+  height: calc(100vh - 144px);
+  z-index: 30;
+  overflow-y: auto;
 }
 
-/* Even stronger dot pattern for emphasis */
-.halftone-strong::before {
-  background-image: 
-    radial-gradient(circle at 25% 25%, rgba(0,0,0,0.9) 3.5px, transparent 3.5px),
-    radial-gradient(circle at 75% 75%, rgba(0,0,0,0.8) 3px, transparent 3px),
-    radial-gradient(circle at 25% 75%, rgba(0,0,0,0.85) 3.2px, transparent 3.2px),
-    radial-gradient(circle at 75% 25%, rgba(0,0,0,0.82) 3.1px, transparent 3.1px),
-    radial-gradient(circle at 50% 50%, rgba(0,0,0,0.7) 2.5px, transparent 2.5px);
-  background-size: 5px 5px, 4px 4px, 5px 5px, 4px 4px, 3px 3px;
+/* Vote buttons styling */
+.vote-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #666;
+}
+
+.vote-btn:hover {
+  background-color: #f5f5f5;
+}
+
+/* Section filter styling */
+.section-filter {
+  cursor: pointer;
+  padding: 8px 16px;
+  margin: 2px 0;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  font-size: 14px;
+}
+
+.section-filter:hover {
+  background-color: #f5f5f5;
+}
+
+.section-filter.active {
+  background-color: #000;
+  color: white;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .newspaper-grid {
+    min-width: 3000px;
+    min-height: 3000px;
+    gap: 8px;
+    padding: 12px;
+  }
+  
+  .fixed-sidebar {
+    width: 160px;
+  }
 }

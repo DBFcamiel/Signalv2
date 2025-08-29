@@ -1,112 +1,123 @@
-import { Article, ArticleInsert, EmailSubscription } from '../shared/schema.js';
+import { type User, type InsertUser, type Article, type InsertArticle } from "@shared/schema";
+import { randomUUID } from "crypto";
 
 export interface IStorage {
-  // Articles
-  getArticles(): Promise<Article[]>;
-  getArticleById(id: string): Promise<Article | null>;
-  createArticle(article: ArticleInsert): Promise<Article>;
-  updateArticle(id: string, updates: Partial<ArticleInsert>): Promise<Article | null>;
+  getUser(id: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  // Article operations
+  getAllArticles(): Promise<Article[]>;
+  getArticle(id: string): Promise<Article | undefined>;
+  createArticle(article: InsertArticle): Promise<Article>;
+  updateArticle(id: string, updates: Partial<Article>): Promise<Article | undefined>;
   deleteArticle(id: string): Promise<boolean>;
-  
-  // Voting
-  voteOnArticle(articleId: string, type: 'up' | 'down'): Promise<Article | null>;
-  
-  // Email subscriptions
-  addEmailSubscription(email: string): Promise<EmailSubscription>;
-  getEmailSubscriptions(): Promise<EmailSubscription[]>;
-  
-  // CSV Import
-  importArticlesFromCSV(articles: ArticleInsert[]): Promise<Article[]>;
+  voteOnArticle(id: string, type: 'up' | 'down'): Promise<Article | undefined>;
+  importArticlesFromCSV(articles: InsertArticle[]): Promise<Article[]>;
 }
 
 export class MemStorage implements IStorage {
-  private articles: Map<string, Article> = new Map();
-  private emailSubscriptions: Set<string> = new Set();
+  private users: Map<string, User>;
+  private articles: Map<string, Article>;
 
   constructor() {
-    // Add some sample articles for the newspaper layout
-    this.seedData();
+    this.users = new Map();
+    this.articles = new Map();
+    
+    // Initialize with some lorem ipsum articles
+    this.initializeLoremArticles();
   }
 
-  private seedData() {
-    const sampleArticles: Article[] = [
+  private initializeLoremArticles() {
+    const loremArticles: InsertArticle[] = [
       {
-        id: '1',
-        title: 'City OS: an open protocol for plug-and-play streets',
-        excerpt: 'Introducing a universal operating system, enabling seamless integration of diverse urban technologies and infrastructure.',
-        category: 'technology',
-        importance: 4, // Spans multiple columns like in your reference
-        content: 'Full article content about City OS...',
-        author: 'Urban Tech Research',
-        publishedAt: new Date().toISOString(),
-        upvotes: 0,
-        downvotes: 0,
+        title: "Smart Cities Revolution: How IoT Networks Are Reshaping Urban Infrastructure",
+        excerpt: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+        content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+        category: "technology",
+        importance: 4,
+        author: "Tech Reporter",
+        columnPosition: 1,
+        rowPosition: 1,
       },
       {
-        id: '2',
-        title: 'New e-scooter model promises improved safety',
-        excerpt: 'Enhanced stability and better lighting are among the features of the latest e-scooter prototype.',
-        category: 'urban',
+        title: "Green Building Standards Set New Sustainability Benchmarks",
+        excerpt: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Research shows significant improvement in energy efficiency.",
+        content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+        category: "urban",
         importance: 2,
-        content: 'Full article content about e-scooter safety...',
-        author: 'Mobility Reporter',
-        publishedAt: new Date().toISOString(),
-        upvotes: 0,
-        downvotes: 0,
+        author: "Urban Correspondent",
+        columnPosition: 5,
+        rowPosition: 1,
       },
       {
-        id: '3',
-        title: 'Study suggests digital twins boost urban planning',
-        excerpt: 'A new report highlights the advantages cities gain from using digital representations of their physical assets.',
-        category: 'research',
-        importance: 2,
-        content: 'Full article content about digital twins...',
-        author: 'Research Team',
-        publishedAt: new Date().toISOString(),
-        upvotes: 0,
-        downvotes: 0,
-      },
-      {
-        id: '4',
-        title: 'Solar-powered bus stops debut in pilot program',
-        excerpt: 'First phase of an initiative to provide shaded waiting areas with renewable energy.',
-        category: 'latest-ai',
-        importance: 2,
-        content: 'Full article content about solar bus stops...',
-        author: 'Green Tech News',
-        publishedAt: new Date().toISOString(),
-        upvotes: 0,
-        downvotes: 0,
+        title: "AI-Driven Traffic Management Systems Reduce Congestion by 35%",
+        excerpt: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Revolutionary AI implementation shows promising results.",
+        content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+        category: "latest-ai",
+        importance: 3,
+        author: "AI Research Team",
+        columnPosition: 1,
+        rowPosition: 3,
       },
     ];
 
-    sampleArticles.forEach(article => {
-      this.articles.set(article.id, article);
+    loremArticles.forEach(article => {
+      const id = randomUUID();
+      const fullArticle: Article = {
+        ...article,
+        id,
+        publishedAt: new Date().toISOString(),
+        upvotes: Math.floor(Math.random() * 200) + 50,
+        downvotes: Math.floor(Math.random() * 20) + 1,
+      };
+      this.articles.set(id, fullArticle);
     });
   }
 
-  async getArticles(): Promise<Article[]> {
-    return Array.from(this.articles.values());
+  async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
   }
 
-  async getArticleById(id: string): Promise<Article | null> {
-    return this.articles.get(id) || null;
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.username === username,
+    );
   }
 
-  async createArticle(article: ArticleInsert): Promise<Article> {
-    const newArticle: Article = {
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = randomUUID();
+    const user: User = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
+  }
+
+  async getAllArticles(): Promise<Article[]> {
+    return Array.from(this.articles.values()).sort(
+      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+    );
+  }
+
+  async getArticle(id: string): Promise<Article | undefined> {
+    return this.articles.get(id);
+  }
+
+  async createArticle(article: InsertArticle): Promise<Article> {
+    const id = randomUUID();
+    const fullArticle: Article = {
       ...article,
-      id: Math.random().toString(36).substr(2, 9),
+      id,
+      publishedAt: new Date().toISOString(),
       upvotes: 0,
       downvotes: 0,
     };
-    this.articles.set(newArticle.id, newArticle);
-    return newArticle;
+    this.articles.set(id, fullArticle);
+    return fullArticle;
   }
 
-  async updateArticle(id: string, updates: Partial<ArticleInsert>): Promise<Article | null> {
+  async updateArticle(id: string, updates: Partial<Article>): Promise<Article | undefined> {
     const article = this.articles.get(id);
-    if (!article) return null;
+    if (!article) return undefined;
     
     const updatedArticle = { ...article, ...updates };
     this.articles.set(id, updatedArticle);
@@ -117,38 +128,26 @@ export class MemStorage implements IStorage {
     return this.articles.delete(id);
   }
 
-  async voteOnArticle(articleId: string, type: 'up' | 'down'): Promise<Article | null> {
-    const article = this.articles.get(articleId);
-    if (!article) return null;
+  async voteOnArticle(id: string, type: 'up' | 'down'): Promise<Article | undefined> {
+    const article = this.articles.get(id);
+    if (!article) return undefined;
 
-    if (type === 'up') {
-      article.upvotes++;
-    } else {
-      article.downvotes++;
-    }
+    const updates = type === 'up' 
+      ? { upvotes: article.upvotes + 1 }
+      : { downvotes: article.downvotes + 1 };
     
-    this.articles.set(articleId, article);
-    return article;
+    return this.updateArticle(id, updates);
   }
 
-  async addEmailSubscription(email: string): Promise<EmailSubscription> {
-    this.emailSubscriptions.add(email);
-    return { email };
-  }
-
-  async getEmailSubscriptions(): Promise<EmailSubscription[]> {
-    return Array.from(this.emailSubscriptions).map(email => ({ email }));
-  }
-
-  async importArticlesFromCSV(articles: ArticleInsert[]): Promise<Article[]> {
-    const newArticles: Article[] = [];
+  async importArticlesFromCSV(articles: InsertArticle[]): Promise<Article[]> {
+    const importedArticles: Article[] = [];
     
     for (const article of articles) {
-      const newArticle = await this.createArticle(article);
-      newArticles.push(newArticle);
+      const imported = await this.createArticle(article);
+      importedArticles.push(imported);
     }
     
-    return newArticles;
+    return importedArticles;
   }
 }
 

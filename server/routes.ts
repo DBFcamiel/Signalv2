@@ -1,109 +1,144 @@
-import { Router } from 'express';
-import { storage } from './storage.js';
-import { ArticleInsertSchema, VoteSchema, EmailSubscriptionSchema } from '../shared/schema.js';
-import multer from 'multer';
-import csv from 'csv-parser';
-import { Readable } from 'stream';
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertArticleSchema } from "@shared/schema";
+import { z } from "zod";
+import multer from "multer";
+import csv from "csv-parser";
+import { Readable } from "stream";
 
-const router = Router();
-const upload = multer({ storage: multer.memoryStorage() });
-
-// Get all articles
-router.get('/api/articles', async (req, res) => {
-  try {
-    const articles = await storage.getArticles();
-    res.json(articles);
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch articles' });
-  }
-});
-
-// Get single article
-router.get('/api/articles/:id', async (req, res) => {
-  try {
-    const article = await storage.getArticleById(req.params.id);
-    if (!article) {
-      return res.status(404).json({ error: 'Article not found' });
+// Configure multer for file uploads
+const upload = multer({ 
+  storage: multer.memoryStorage(),
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'text/csv' || file.originalname.endsWith('.csv')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only CSV files are allowed'));
     }
-    res.json(article);
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch article' });
   }
 });
 
-// Create new article
-router.post('/api/articles', async (req, res) => {
-  try {
-    const validatedData = ArticleInsertSchema.parse(req.body);
-    const article = await storage.createArticle(validatedData);
-    res.status(201).json(article);
-  } catch (error) {
-    res.status(400).json({ error: 'Invalid article data' });
-  }
-});
-
-// Vote on article
-router.post('/api/articles/:id/vote', async (req, res) => {
-  try {
-    const { type } = VoteSchema.parse({ ...req.body, articleId: req.params.id });
-    const article = await storage.voteOnArticle(req.params.id, type);
-    if (!article) {
-      return res.status(404).json({ error: 'Article not found' });
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Get all articles
+  app.get('/api/articles', async (req, res) => {
+    try {
+      const articles = await storage.getAllArticles();
+      res.json(articles);
+    } catch (error) {
+      console.error('Error fetching articles:', error);
+      res.status(500).json({ message: 'Failed to fetch articles' });
     }
-    res.json(article);
-  } catch (error) {
-    res.status(400).json({ error: 'Invalid vote data' });
-  }
-});
+  });
 
-// Email subscription
-router.post('/api/subscribe', async (req, res) => {
-  try {
-    const { email } = EmailSubscriptionSchema.parse(req.body);
-    const subscription = await storage.addEmailSubscription(email);
-    res.status(201).json(subscription);
-  } catch (error) {
-    res.status(400).json({ error: 'Invalid email address' });
-  }
-});
-
-// CSV upload and import
-router.post('/api/import-csv', upload.single('csvFile'), async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ error: 'No CSV file provided' });
+  // Get single article
+  app.get('/api/articles/:id', async (req, res) => {
+    try {
+      const article = await storage.getArticle(req.params.id);
+      if (!article) {
+        return res.status(404).json({ message: 'Article not found' });
+      }
+      res.json(article);
+    } catch (error) {
+      console.error('Error fetching article:', error);
+      res.status(500).json({ message: 'Failed to fetch article' });
     }
+  });
 
-    const csvData: any[] = [];
-    const stream = Readable.from(req.file.buffer.toString());
-    
-    await new Promise((resolve, reject) => {
+  // Create article
+  app.post('/api/articles', async (req, res) => {
+    try {
+      const validatedData = insertArticleSchema.parse(req.body);
+      const article = await storage.createArticle(validatedData);
+      res.status(201).json(article);
+    } catch (error) {
+      console.error('Error creating article:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+      res.status(500).json({ message: 'Failed to create article' });
+    }
+  });
+
+  // Vote on article
+  app.post('/api/articles/:id/vote', async (req, res) => {
+    try {
+      const { type } = req.body;
+      if (!['up', 'down'].includes(type)) {
+        return res.status(400).json({ message: 'Invalid vote type' });
+      }
+
+      const article = await storage.voteOnArticle(req.params.id, type);
+      if (!article) {
+        return res.status(404).json({ message: 'Article not found' });
+      }
+      
+      res.json(article);
+    } catch (error) {
+      console.error('Error voting on article:', error);
+      res.status(500).json({ message: 'Failed to vote on article' });
+    }
+  });
+
+  // Import articles from CSV
+  app.post('/api/import-csv', upload.single('csvFile'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: 'No CSV file uploaded' });
+      }
+
+      const csvData = req.file.buffer.toString('utf-8');
+      const articles: any[] = [];
+      
+      // Parse CSV data
+      const stream = Readable.from([csvData]);
+      
       stream
         .pipe(csv())
-        .on('data', (data) => csvData.push(data))
-        .on('end', resolve)
-        .on('error', reject);
-    });
+        .on('data', (data) => {
+          try {
+            const article = {
+              title: data.title || 'Untitled Article',
+              excerpt: data.excerpt || 'No excerpt available',
+              content: data.content || 'No content available',
+              category: data.category || 'technology',
+              importance: parseInt(data.importance) || 1,
+              imageUrl: data.imageUrl || null,
+              author: data.author || 'Unknown Author',
+              columnPosition: parseInt(data.columnPosition) || null,
+              rowPosition: parseInt(data.rowPosition) || null,
+            };
+            
+            // Validate the article data
+            insertArticleSchema.parse(article);
+            articles.push(article);
+          } catch (error) {
+            console.error('Invalid article data:', error);
+          }
+        })
+        .on('end', async () => {
+          try {
+            const importedArticles = await storage.importArticlesFromCSV(articles);
+            res.json({ 
+              message: `Successfully imported ${importedArticles.length} articles`,
+              articles: importedArticles 
+            });
+          } catch (error) {
+            console.error('Error importing articles:', error);
+            res.status(500).json({ message: 'Failed to import articles' });
+          }
+        })
+        .on('error', (error) => {
+          console.error('CSV parsing error:', error);
+          res.status(500).json({ message: 'Failed to parse CSV file' });
+        });
 
-    // Transform CSV data to articles
-    const articles = csvData.map(row => ({
-      title: row.title || '',
-      excerpt: row.excerpt || '',
-      category: row.category || 'technology',
-      importance: parseInt(row.importance) || 1,
-      imageUrl: row.imageUrl || '',
-      content: row.content || '',
-      author: row.author || '',
-      publishedAt: row.publishedAt || new Date().toISOString(),
-    }));
+    } catch (error) {
+      console.error('Error processing CSV upload:', error);
+      res.status(500).json({ message: 'Failed to process CSV file' });
+    }
+  });
 
-    const validatedArticles = articles.map(article => ArticleInsertSchema.parse(article));
-    const importedArticles = await storage.importArticlesFromCSV(validatedArticles);
-    
-    res.status(201).json({ imported: importedArticles.length, articles: importedArticles });
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to import CSV' });
-  }
-});
-
-export default router;
+  const httpServer = createServer(app);
+  return httpServer;
+}
