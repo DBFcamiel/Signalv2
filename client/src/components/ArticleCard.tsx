@@ -122,7 +122,7 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
 
   return (
     <article 
-      className={`bg-white border border-border ${getColumnSpan(displayArticle.importance)} hover:shadow-sm transition-shadow`}
+      className={`bg-white border border-gray-300 ${getColumnSpan(displayArticle.importance)} hover:shadow-sm transition-shadow`}
       data-testid={`article-card-${displayArticle.id}`}
     >
       {/* Halftone placeholder image */}
@@ -139,7 +139,7 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
         </h2>
         
         <p 
-          className="font-body text-muted-foreground mb-3 leading-tight"
+          className="font-body text-gray-600 mb-3 leading-tight"
           style={{ fontSize: `${Math.max(8, 10/zoomLevel)}px` }}
           data-testid={`text-excerpt-${displayArticle.id}`}
         >
@@ -177,7 +177,7 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
           </div>
         </div>
         
-        <div className="mt-2 text-xs text-muted-foreground font-body" data-testid={`text-author-${displayArticle.id}`}>
+        <div className="mt-2 text-xs text-gray-500 font-body" data-testid={`text-author-${displayArticle.id}`}>
           By {displayArticle.author}
         </div>
       </div>
