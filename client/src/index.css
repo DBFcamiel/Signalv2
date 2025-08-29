@@ -84,9 +84,9 @@
 }
 
 .halftone-strong {
-  background-image: radial-gradient(circle, #555 1.5px, transparent 1.5px);
-  background-size: 6px 6px;
-  background-color: #d5d5d5;
+  background-image: radial-gradient(circle, #333 2px, transparent 2px);
+  background-size: 5px 5px;
+  background-color: #c5c5c5;
 }
 
 /* Grid system for 25x25 layout */
