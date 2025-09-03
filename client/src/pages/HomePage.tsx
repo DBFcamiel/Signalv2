@@ -214,6 +214,7 @@ export default function HomePage() {
               setPanX(x);
               setPanY(y);
             }}
+            onZoomChange={setZoomLevel}
           />
         </main>
       </div>
