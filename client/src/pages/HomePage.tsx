@@ -173,10 +173,10 @@ export default function HomePage() {
                     Follow
                   </button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-md">
+                <DialogContent className="sm:max-w-md bg-pink-50 border-pink-200">
                   <DialogHeader>
-                    <DialogTitle>Follow UrbanTech Insight Platform</DialogTitle>
-                    <DialogDescription>
+                    <DialogTitle className="text-pink-900">Follow UrbanTech Insight Platform</DialogTitle>
+                    <DialogDescription className="text-pink-700">
                       Stay updated with the latest articles on urban technology, AEC innovations, and industry insights.
                     </DialogDescription>
                   </DialogHeader>
@@ -187,9 +187,9 @@ export default function HomePage() {
                         name="name"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Name</FormLabel>
+                            <FormLabel className="text-pink-800">Name</FormLabel>
                             <FormControl>
-                              <Input placeholder="Your full name" {...field} data-testid="input-follow-name" />
+                              <Input placeholder="Your full name" {...field} data-testid="input-follow-name" className="border-pink-300 focus:border-pink-500 focus:ring-pink-500" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -200,19 +200,19 @@ export default function HomePage() {
                         name="email"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Email</FormLabel>
+                            <FormLabel className="text-pink-800">Email</FormLabel>
                             <FormControl>
-                              <Input type="email" placeholder="your@email.com" {...field} data-testid="input-follow-email" />
+                              <Input type="email" placeholder="your@email.com" {...field} data-testid="input-follow-email" className="border-pink-300 focus:border-pink-500 focus:ring-pink-500" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
                       <div className="flex justify-end space-x-2">
-                        <Button type="button" variant="outline" onClick={() => setIsFollowModalOpen(false)} data-testid="button-follow-cancel">
+                        <Button type="button" variant="outline" onClick={() => setIsFollowModalOpen(false)} data-testid="button-follow-cancel" className="border-pink-300 text-pink-700 hover:bg-pink-100">
                           Cancel
                         </Button>
-                        <Button type="submit" disabled={followMutation.isPending} data-testid="button-follow-submit">
+                        <Button type="submit" disabled={followMutation.isPending} data-testid="button-follow-submit" className="bg-pink-600 hover:bg-pink-700 text-white">
                           {followMutation.isPending ? 'Following...' : 'Follow'}
                         </Button>
                       </div>
