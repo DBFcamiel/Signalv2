@@ -1,8 +1,16 @@
 import { useState, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Article } from '../../../shared/schema';
 import NewspaperGrid from '../components/NewspaperGrid';
 import ZoomControls from '../components/ZoomControls';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { apiRequest } from '@/lib/queryClient';
 
 const loremTitles = [
   'Smart Cities Protocol Transforms Urban Infrastructure Management Systems',
@@ -38,13 +46,46 @@ const loremExcerpts = [
 const categories = ['technology', 'urban', 'research', 'latest-ai', 'memes', 'dbf'];
 const authors = ['Tech Reporter', 'Urban Correspondent', 'Research Team', 'AI Analyst', 'Meme Editor', 'DBF Staff'];
 
+// Form schema for follow subscription
+const followSchema = z.object({
+  name: z.string().min(1, "Name is required").max(100, "Name too long"),
+  email: z.string().email("Please enter a valid email address"),
+});
+
+type FollowFormData = z.infer<typeof followSchema>;
+
 export default function HomePage() {
   const [zoomLevel, setZoomLevel] = useState(1);
   // Removed pan state - using native scrolling
   const [selectedSection, setSelectedSection] = useState('all');
+  const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
+
+  const queryClient = useQueryClient();
 
   const { data: articles = [], isLoading } = useQuery<Article[]>({
     queryKey: ['/api/articles'],
+  });
+
+  const form = useForm<FollowFormData>({
+    resolver: zodResolver(followSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+    },
+  });
+
+  const followMutation = useMutation({
+    mutationFn: async (data: FollowFormData) => {
+      await apiRequest('/api/follow', {
+        method: 'POST',
+        body: data,
+      });
+    },
+    onSuccess: () => {
+      setIsFollowModalOpen(false);
+      form.reset();
+      // Could show a success toast here
+    },
   });
 
   // Generate lorem ipsum articles to fill the 25x25 grid
@@ -126,9 +167,59 @@ export default function HomePage() {
               Friday, August 29, 2025 | Issue No. 247
             </p>
             <div className="flex items-center space-x-4">
-              <button className="bg-white text-black px-3 py-1 text-xs font-medium rounded" data-testid="button-follow">
-                Follow
-              </button>
+              <Dialog open={isFollowModalOpen} onOpenChange={setIsFollowModalOpen}>
+                <DialogTrigger asChild>
+                  <button className="bg-white text-black px-3 py-1 text-xs font-medium rounded" data-testid="button-follow">
+                    Follow
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Follow UrbanTech Insight Platform</DialogTitle>
+                    <DialogDescription>
+                      Stay updated with the latest articles on urban technology, AEC innovations, and industry insights.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit((data) => followMutation.mutate(data))} className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Name</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Your full name" {...field} data-testid="input-follow-name" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Email</FormLabel>
+                            <FormControl>
+                              <Input type="email" placeholder="your@email.com" {...field} data-testid="input-follow-email" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <div className="flex justify-end space-x-2">
+                        <Button type="button" variant="outline" onClick={() => setIsFollowModalOpen(false)} data-testid="button-follow-cancel">
+                          Cancel
+                        </Button>
+                        <Button type="submit" disabled={followMutation.isPending} data-testid="button-follow-submit">
+                          {followMutation.isPending ? 'Following...' : 'Follow'}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
               <a href="/admin" className="text-white text-xs hover:text-gray-300" data-testid="link-editor-login">
                 Editor Login
               </a>
