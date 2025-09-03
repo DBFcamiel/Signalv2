@@ -8,7 +8,6 @@ interface NewspaperGridProps {
   panX: number;
   panY: number;
   onPanChange: (x: number, y: number) => void;
-  onZoomChange: (zoom: number) => void;
 }
 
 export default function NewspaperGrid({ 
@@ -16,8 +15,7 @@ export default function NewspaperGrid({
   zoomLevel, 
   panX, 
   panY, 
-  onPanChange,
-  onZoomChange 
+  onPanChange 
 }: NewspaperGridProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
@@ -36,8 +34,8 @@ export default function NewspaperGrid({
     const deltaY = e.clientY - lastMousePos.y;
     
     onPanChange(
-      panX + deltaX,
-      panY + deltaY
+      panX + deltaX / zoomLevel,
+      panY + deltaY / zoomLevel
     );
     
     setLastMousePos({ x: e.clientX, y: e.clientY });
@@ -54,7 +52,7 @@ export default function NewspaperGrid({
     if (e.ctrlKey || e.metaKey) {
       const delta = e.deltaY > 0 ? 0.9 : 1.1;
       const newZoom = Math.max(0.1, Math.min(3, zoomLevel * delta));
-      onZoomChange(newZoom);
+      onPanChange(panX, panY); // Keep current pan position
     } else {
       // Normal scroll behavior - pan the grid
       const sensitivity = 1;
@@ -62,8 +60,8 @@ export default function NewspaperGrid({
       const deltaY = e.deltaY * sensitivity;
       
       onPanChange(
-        panX - deltaX,
-        panY - deltaY
+        panX - deltaX / zoomLevel,
+        panY - deltaY / zoomLevel
       );
     }
   };
@@ -93,8 +91,8 @@ export default function NewspaperGrid({
       const deltaY = e.touches[0].clientY - touchStartPos.y;
       
       onPanChange(
-        panX + deltaX,
-        panY + deltaY
+        panX + deltaX / zoomLevel,
+        panY + deltaY / zoomLevel
       );
       
       setTouchStartPos({ x: e.touches[0].clientX, y: e.touches[0].clientY });
@@ -109,7 +107,7 @@ export default function NewspaperGrid({
       setTouchStartDistance(currentDistance);
       
       // Update zoom through parent component
-      onZoomChange(newZoom);
+      onPanChange(panX, panY);
     }
   };
 
