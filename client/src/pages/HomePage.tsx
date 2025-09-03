@@ -114,7 +114,7 @@ export default function HomePage() {
       </nav>
 
       {/* Fixed Platform Header with Inverted Colors */}
-      <header className="fixed top-12 left-0 right-0 bg-black text-white z-40 h-24">
+      <header className="fixed top-12 left-0 right-0 bg-black text-white z-40 h-32">
         <div className="px-6 py-4">
           <h1 className="font-newspaper font-bold text-3xl mb-1" data-testid="heading-platform-title">
             UrbanTech Insight Platform
@@ -139,7 +139,7 @@ export default function HomePage() {
       </header>
 
       {/* Main Layout */}
-      <div className="pt-36 flex">
+      <div className="pt-44 flex">
         {/* Fixed Sections Sidebar */}
         <aside className="fixed-sidebar bg-white border-r border-border">
           <div className="p-4">
