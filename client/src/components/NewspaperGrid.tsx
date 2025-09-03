@@ -5,66 +5,30 @@ import ArticleCard from './ArticleCard';
 interface NewspaperGridProps {
   articles: Article[];
   zoomLevel: number;
-  panX: number;
-  panY: number;
-  onPanChange: (x: number, y: number) => void;
   onZoomChange: (zoom: number) => void;
 }
 
 export default function NewspaperGrid({ 
   articles, 
   zoomLevel, 
-  panX, 
-  panY, 
-  onPanChange,
   onZoomChange 
 }: NewspaperGridProps) {
-  const [isDragging, setIsDragging] = useState(false);
-  const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
+  // Removed dragging state - using native scroll
   const containerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    setIsDragging(true);
-    setLastMousePos({ x: e.clientX, y: e.clientY });
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
-    
-    const deltaX = e.clientX - lastMousePos.x;
-    const deltaY = e.clientY - lastMousePos.y;
-    
-    onPanChange(
-      panX + deltaX / zoomLevel,
-      panY + deltaY / zoomLevel
-    );
-    
-    setLastMousePos({ x: e.clientX, y: e.clientY });
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
+  // Mouse handling removed - using native scroll instead
 
   const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    
     // If holding Ctrl/Cmd, zoom instead of pan
     if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
       const delta = e.deltaY > 0 ? 0.9 : 1.1;
       const newZoom = Math.max(0.1, Math.min(3, zoomLevel * delta));
       onZoomChange(newZoom);
     } else {
-      // Normal scroll behavior - pan the grid
-      const sensitivity = 1;
-      const deltaX = e.deltaX * sensitivity;
-      const deltaY = e.deltaY * sensitivity;
-      
-      onPanChange(
-        panX - deltaX / zoomLevel,
-        panY - deltaY / zoomLevel
-      );
+      // Let native scrolling handle the panning - don't prevent default
+      // This allows natural scroll behavior without transform issues
     }
   };
 
@@ -72,11 +36,9 @@ export default function NewspaperGrid({
   const [touchStartPos, setTouchStartPos] = useState<{ x: number; y: number } | null>(null);
   const [touchStartDistance, setTouchStartDistance] = useState(0);
 
+  // Touch handling simplified for zoom only
   const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length === 1) {
-      setTouchStartPos({ x: e.touches[0].clientX, y: e.touches[0].clientY });
-      setIsDragging(true);
-    } else if (e.touches.length === 2) {
+    if (e.touches.length === 2) {
       const distance = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
@@ -86,19 +48,8 @@ export default function NewspaperGrid({
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    e.preventDefault();
-    
-    if (e.touches.length === 1 && isDragging && touchStartPos) {
-      const deltaX = e.touches[0].clientX - touchStartPos.x;
-      const deltaY = e.touches[0].clientY - touchStartPos.y;
-      
-      onPanChange(
-        panX + deltaX / zoomLevel,
-        panY + deltaY / zoomLevel
-      );
-      
-      setTouchStartPos({ x: e.touches[0].clientX, y: e.touches[0].clientY });
-    } else if (e.touches.length === 2) {
+    if (e.touches.length === 2) {
+      e.preventDefault();
       const currentDistance = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
@@ -107,36 +58,25 @@ export default function NewspaperGrid({
       const scale = currentDistance / touchStartDistance;
       const newZoom = Math.max(0.1, Math.min(3, zoomLevel * scale));
       setTouchStartDistance(currentDistance);
-      
-      // Update zoom through parent component
-      onPanChange(panX, panY);
+      onZoomChange(newZoom);
     }
   };
 
   const handleTouchEnd = () => {
-    setIsDragging(false);
     setTouchStartPos(null);
   };
 
-  useEffect(() => {
-    document.addEventListener('mouseup', handleMouseUp);
-    return () => document.removeEventListener('mouseup', handleMouseUp);
-  }, []);
+  // Removed mouse event listeners - using native scroll
 
   return (
     <div 
       ref={containerRef}
       className="zoomable-container"
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
       onWheel={handleWheel}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       data-testid="container-newspaper-grid"
-      style={{
-        transform: `translate(${panX}px, ${panY}px)`,
-      }}
     >
       <div 
         ref={gridRef}

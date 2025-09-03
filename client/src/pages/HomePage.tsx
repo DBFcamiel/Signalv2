@@ -40,8 +40,7 @@ const authors = ['Tech Reporter', 'Urban Correspondent', 'Research Team', 'AI An
 
 export default function HomePage() {
   const [zoomLevel, setZoomLevel] = useState(1);
-  const [panX, setPanX] = useState(0);
-  const [panY, setPanY] = useState(0);
+  // Removed pan state - using native scrolling
   const [selectedSection, setSelectedSection] = useState('all');
 
   const { data: articles = [], isLoading } = useQuery<Article[]>({
@@ -208,12 +207,6 @@ export default function HomePage() {
           <NewspaperGrid 
             articles={filteredArticles}
             zoomLevel={zoomLevel}
-            panX={panX}
-            panY={panY}
-            onPanChange={(x, y) => {
-              setPanX(x);
-              setPanY(y);
-            }}
             onZoomChange={setZoomLevel}
           />
         </main>
