@@ -155,18 +155,27 @@ export default function HomePage() {
 
       {/* Fixed Platform Header with Inverted Colors */}
       <header className="fixed top-12 left-0 right-0 bg-black text-white z-40 h-32">
-        <div className="px-6 py-4">
-          <h1 className="font-newspaper font-bold text-3xl mb-1" data-testid="heading-platform-title">
-            UrbanTech Insight Platform
-          </h1>
-          <p className="font-body text-gray-300 text-sm" data-testid="text-platform-tagline">
-            The Leading Publication on Urban Technology
-          </p>
-          <div className="flex justify-between items-center mt-2">
-            <p className="font-body text-xs text-gray-400 pl-4" data-testid="text-current-date">
+        <div className="px-6 py-4 flex justify-between items-start h-full">
+          {/* Left Side - SIGNAL */}
+          <div className="flex items-center h-full">
+            <h1 className="font-newspaper font-black text-6xl" data-testid="heading-signal" style={{ fontFamily: 'IBM Plex Sans' }}>
+              SIGNAL
+            </h1>
+          </div>
+          
+          {/* Right Side - Platform Info */}
+          <div className="text-right">
+            <h2 className="font-newspaper font-bold text-2xl mb-1" data-testid="heading-platform-title">
+              UrbanTech Insight Platform
+            </h2>
+            <p className="font-body text-gray-300 text-sm mb-2" data-testid="text-platform-tagline">
+              The Leading Publication on Urban Technology
+            </p>
+            <p className="font-body text-xs text-gray-400" data-testid="text-current-date">
               Friday, August 29, 2025 | Issue No. 247
             </p>
-            <div className="flex items-center space-x-4">
+            <div className="flex justify-end mt-2">
+              <div className="flex items-center space-x-4">
               <Dialog open={isFollowModalOpen} onOpenChange={setIsFollowModalOpen}>
                 <DialogTrigger asChild>
                   <button className="bg-white text-black px-3 py-1 text-xs font-medium rounded" data-testid="button-follow">
@@ -223,6 +232,7 @@ export default function HomePage() {
               <a href="/admin" className="text-white text-xs hover:text-gray-300" data-testid="link-editor-login">
                 Editor Login
               </a>
+              </div>
             </div>
           </div>
         </div>
