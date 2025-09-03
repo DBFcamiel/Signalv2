@@ -8,6 +8,7 @@ interface NewspaperGridProps {
   panX: number;
   panY: number;
   onPanChange: (x: number, y: number) => void;
+  onZoomChange: (zoom: number) => void;
 }
 
 export default function NewspaperGrid({ 
@@ -15,7 +16,8 @@ export default function NewspaperGrid({
   zoomLevel, 
   panX, 
   panY, 
-  onPanChange 
+  onPanChange,
+  onZoomChange 
 }: NewspaperGridProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
@@ -52,7 +54,7 @@ export default function NewspaperGrid({
     if (e.ctrlKey || e.metaKey) {
       const delta = e.deltaY > 0 ? 0.9 : 1.1;
       const newZoom = Math.max(0.1, Math.min(3, zoomLevel * delta));
-      onPanChange(panX, panY); // Keep current pan position
+      onZoomChange(newZoom);
     } else {
       // Normal scroll behavior - pan the grid
       const sensitivity = 1;
