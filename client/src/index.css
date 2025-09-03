@@ -120,7 +120,7 @@
 
 /* Zoomable container */
 .zoomable-container {
-  overflow: hidden;
+  overflow: auto;
   position: relative;
   height: calc(100vh - 212px);
   cursor: grab;
