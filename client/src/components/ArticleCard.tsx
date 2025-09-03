@@ -126,7 +126,12 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
       data-testid={`article-card-${displayArticle.id}`}
     >
       {/* Halftone placeholder image */}
-      <div className={`halftone-effect halftone-strong w-full ${getImageHeight(displayArticle.importance)}`}></div>
+      <div 
+        className={`halftone-effect halftone-strong w-full ${getImageHeight(displayArticle.importance)}`}
+        style={{
+          backgroundSize: `${Math.max(3, 5/zoomLevel)}px ${Math.max(3, 5/zoomLevel)}px`
+        }}
+      ></div>
       
       {/* Article content */}
       <div className={getPadding(displayArticle.importance)}>
