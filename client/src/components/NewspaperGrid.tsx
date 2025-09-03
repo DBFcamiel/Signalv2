@@ -47,9 +47,23 @@ export default function NewspaperGrid({
 
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
-    const delta = e.deltaY > 0 ? 0.9 : 1.1;
-    const newZoom = Math.max(0.1, Math.min(3, zoomLevel * delta));
-    onPanChange(panX, panY); // Keep current pan position
+    
+    // If holding Ctrl/Cmd, zoom instead of pan
+    if (e.ctrlKey || e.metaKey) {
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      const newZoom = Math.max(0.1, Math.min(3, zoomLevel * delta));
+      onPanChange(panX, panY); // Keep current pan position
+    } else {
+      // Normal scroll behavior - pan the grid
+      const sensitivity = 1;
+      const deltaX = e.deltaX * sensitivity;
+      const deltaY = e.deltaY * sensitivity;
+      
+      onPanChange(
+        panX - deltaX / zoomLevel,
+        panY - deltaY / zoomLevel
+      );
+    }
   };
 
   // Touch support for mobile
