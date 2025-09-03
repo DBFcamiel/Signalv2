@@ -122,7 +122,7 @@
 .zoomable-container {
   overflow: hidden;
   position: relative;
-  height: calc(100vh - 180px);
+  height: calc(100vh - 212px);
   cursor: grab;
 }
 
@@ -142,9 +142,9 @@
 .fixed-sidebar {
   position: fixed;
   left: 0;
-  top: 144px;
+  top: 176px;
   width: 192px;
-  height: calc(100vh - 144px);
+  height: calc(100vh - 176px);
   z-index: 30;
   overflow-y: auto;
 }
