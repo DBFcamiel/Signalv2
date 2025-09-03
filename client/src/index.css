@@ -187,6 +187,12 @@
   color: white;
 }
 
+/* Modal backdrop blur effect */
+[data-overlay] {
+  backdrop-filter: blur(4px);
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .newspaper-grid {
