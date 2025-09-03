@@ -132,12 +132,15 @@ export default function NewspaperGrid({
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       data-testid="container-newspaper-grid"
+      style={{
+        transform: `translate(${panX}px, ${panY}px)`,
+      }}
     >
       <div 
         ref={gridRef}
         className="newspaper-grid"
         style={{
-          transform: `scale(${zoomLevel}) translate(${panX}px, ${panY}px)`,
+          transform: `scale(${zoomLevel})`,
         }}
         data-testid="grid-articles"
       >
