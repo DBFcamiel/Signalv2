@@ -60,8 +60,8 @@ export default function NewspaperGrid({
       const deltaY = e.deltaY * sensitivity;
       
       onPanChange(
-        panX - deltaX / zoomLevel,
-        panY - deltaY / zoomLevel
+        panX - deltaX,
+        panY - deltaY
       );
     }
   };
