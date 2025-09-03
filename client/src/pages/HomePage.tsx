@@ -152,13 +152,12 @@ export default function HomePage() {
           </div>
         </div>
       </nav>
-
       {/* Fixed Platform Header with Inverted Colors */}
       <header className="fixed top-12 left-0 right-0 bg-black text-white z-40 h-32">
         <div className="px-6 py-4 flex justify-between items-start h-full">
           {/* Left Side - SIGNAL */}
           <div className="flex items-center h-full">
-            <h1 className="font-newspaper font-black text-6xl" data-testid="heading-signal" style={{ fontFamily: 'IBM Plex Sans' }}>
+            <h1 className="font-newspaper font-black text-[96px]" data-testid="heading-signal" style={{ fontFamily: 'IBM Plex Sans' }}>
               SIGNAL
             </h1>
           </div>
@@ -237,7 +236,6 @@ export default function HomePage() {
           </div>
         </div>
       </header>
-
       {/* Main Layout */}
       <div className="pt-44 flex">
         {/* Fixed Sections Sidebar */}
