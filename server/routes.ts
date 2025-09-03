@@ -80,6 +80,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Follow subscription endpoint
+  app.post('/api/follow', async (req, res) => {
+    try {
+      const { name, email } = req.body;
+      
+      if (!name || !email) {
+        return res.status(400).json({ error: 'Name and email are required' });
+      }
+
+      // Email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({ error: 'Invalid email format' });
+      }
+
+      // Store the subscription (for now, just log it - in production you'd save to database)
+      console.log('New follow subscription:', { name, email, timestamp: new Date() });
+      
+      res.json({ 
+        message: 'Successfully subscribed to UrbanTech Insight Platform',
+        subscriber: { name, email }
+      });
+    } catch (error) {
+      console.error('Error processing follow subscription:', error);
+      res.status(500).json({ error: 'Failed to process subscription' });
+    }
+  });
+
   // Import articles from CSV
   app.post('/api/import-csv', upload.single('csvFile'), async (req, res) => {
     try {
