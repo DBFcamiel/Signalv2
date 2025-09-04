@@ -23,56 +23,6 @@ export class MemStorage implements IStorage {
   constructor() {
     this.users = new Map();
     this.articles = new Map();
-    
-    // Initialize with some lorem ipsum articles
-    this.initializeLoremArticles();
-  }
-
-  private initializeLoremArticles() {
-    const loremArticles: InsertArticle[] = [
-      {
-        title: "Smart Cities Revolution: How IoT Networks Are Reshaping Urban Infrastructure",
-        excerpt: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-        content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-        category: "technology",
-        importance: 4,
-        author: "Tech Reporter",
-        columnPosition: 1,
-        rowPosition: 1,
-      },
-      {
-        title: "Green Building Standards Set New Sustainability Benchmarks",
-        excerpt: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Research shows significant improvement in energy efficiency.",
-        content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-        category: "urban",
-        importance: 2,
-        author: "Urban Correspondent",
-        columnPosition: 5,
-        rowPosition: 1,
-      },
-      {
-        title: "AI-Driven Traffic Management Systems Reduce Congestion by 35%",
-        excerpt: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Revolutionary AI implementation shows promising results.",
-        content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-        category: "latest-ai",
-        importance: 3,
-        author: "AI Research Team",
-        columnPosition: 1,
-        rowPosition: 3,
-      },
-    ];
-
-    loremArticles.forEach(article => {
-      const id = randomUUID();
-      const fullArticle: Article = {
-        ...article,
-        id,
-        publishedAt: new Date().toISOString(),
-        upvotes: Math.floor(Math.random() * 200) + 50,
-        downvotes: Math.floor(Math.random() * 20) + 1,
-      };
-      this.articles.set(id, fullArticle);
-    });
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -107,7 +57,11 @@ export class MemStorage implements IStorage {
     const fullArticle: Article = {
       ...article,
       id,
-      publishedAt: new Date().toISOString(),
+      importance: article.importance ?? 1,
+      imageUrl: article.imageUrl ?? null,
+      columnPosition: article.columnPosition ?? null,
+      rowPosition: article.rowPosition ?? null,
+      publishedAt: new Date(),
       upvotes: 0,
       downvotes: 0,
     };

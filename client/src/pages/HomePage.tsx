@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,39 +11,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { apiRequest } from '@/lib/queryClient';
 
-const loremTitles = [
-  'Smart Cities Protocol Transforms Urban Infrastructure Management Systems',
-  'Artificial Intelligence Revolutionizes Traffic Flow Optimization Across Metropolitan Areas',
-  'Green Building Standards Achieve New Sustainability Milestones in Construction Industry',
-  'Digital Twin Technology Advances Urban Planning and Development Processes',
-  'IoT Sensor Networks Enable Real-Time Environmental Monitoring Solutions',
-  'Renewable Energy Integration Enhances Smart Grid Efficiency and Reliability',
-  'Autonomous Vehicle Testing Progresses in Controlled Urban Environments',
-  'Data Analytics Platform Improves City Resource Allocation and Management',
-  'Blockchain Implementation Secures Municipal Transaction Processing Systems',
-  'Machine Learning Algorithms Optimize Public Transportation Scheduling Systems',
-  'Vertical Farming Solutions Address Urban Food Security Challenges',
-  'Waste Management Technology Reduces Environmental Impact Through Innovation',
-  'Smart Lighting Systems Reduce Energy Consumption in Urban Centers',
-  'Air Quality Monitoring Networks Provide Real-Time Pollution Data',
-  'Public Wi-Fi Infrastructure Enhances Digital Connectivity Across Cities'
-];
-
-const loremExcerpts = [
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-  'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-  'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
-  'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-  'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.',
-  'Totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt.',
-  'Explicabo nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.',
-  'Sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt neque porro.',
-  'Quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.',
-  'Sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam.'
-];
-
-const categories = ['technology', 'urban', 'research', 'latest-ai', 'memes', 'dbf'];
-const authors = ['Tech Reporter', 'Urban Correspondent', 'Research Team', 'AI Analyst', 'Meme Editor', 'DBF Staff'];
 
 // Form schema for follow subscription
 const followSchema = z.object({
@@ -55,7 +22,6 @@ type FollowFormData = z.infer<typeof followSchema>;
 
 export default function HomePage() {
   const [zoomLevel, setZoomLevel] = useState(1);
-  // Removed pan state - using native scrolling
   const [selectedSection, setSelectedSection] = useState('all');
   const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
 
@@ -75,10 +41,7 @@ export default function HomePage() {
 
   const followMutation = useMutation({
     mutationFn: async (data: FollowFormData) => {
-      await apiRequest('/api/follow', {
-        method: 'POST',
-        body: data,
-      });
+      await apiRequest('POST', '/api/follow', data);
     },
     onSuccess: () => {
       setIsFollowModalOpen(false);
@@ -87,37 +50,7 @@ export default function HomePage() {
     },
   });
 
-  // Generate lorem ipsum articles to fill the 25x25 grid
-  const generateLoremArticles = (): Article[] => {
-    const allArticles = [...articles];
-    
-    // Fill remaining slots up to 625 (25x25)
-    for (let i = articles.length; i < 625; i++) {
-      const titleIndex = i % loremTitles.length;
-      const excerptIndex = i % loremExcerpts.length;
-      const categoryIndex = i % categories.length;
-      const authorIndex = i % authors.length;
-      
-      allArticles.push({
-        id: `lorem-${i}`,
-        title: loremTitles[titleIndex],
-        excerpt: loremExcerpts[excerptIndex],
-        category: categories[categoryIndex],
-        importance: Math.floor(Math.random() * 4) + 1,
-        content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        author: authors[authorIndex],
-        publishedAt: new Date().toISOString(),
-        upvotes: Math.floor(Math.random() * 300) + 10,
-        downvotes: Math.floor(Math.random() * 30) + 1,
-        imageUrl: null,
-        columnPosition: null,
-        rowPosition: null,
-      });
-    }
-    return allArticles;
-  };
-
-  const allArticles = generateLoremArticles();
+  const allArticles = articles;
 
   const filteredArticles = selectedSection === 'all' 
     ? allArticles 
