@@ -208,7 +208,7 @@ export default function HomePage() {
               <div className="flex items-center space-x-4">
               <Dialog open={isFollowModalOpen} onOpenChange={setIsFollowModalOpen}>
                 <DialogTrigger asChild>
-                  <button className="bg-white bg-opacity-20 backdrop-blur-md text-white px-6 py-3 text-lg font-semibold rounded-lg border border-white border-opacity-30 hover:bg-opacity-30 transition-all duration-200 shadow-lg" data-testid="button-follow">
+                  <button className="bg-white bg-opacity-20 backdrop-blur-md text-white px-5 py-2 text-base font-semibold rounded-lg border border-white border-opacity-30 hover:bg-opacity-30 transition-all duration-200 shadow-lg" data-testid="button-follow">
                     Follow
                   </button>
                 </DialogTrigger>
