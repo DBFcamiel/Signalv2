@@ -7,13 +7,55 @@ export default function AdminLogin() {
   const handleLogin = async (provider: string) => {
     setIsLoading(provider);
     
-    // In a production app, these would be real OAuth endpoints
-    // For now, we'll simulate a successful login and redirect to admin
-    setTimeout(() => {
-      setIsLoading(null);
-      // Redirect to admin dashboard after successful "login"
-      window.location.href = '/admin';
-    }, 1500);
+    const currentDomain = window.location.origin;
+    const redirectUri = `${currentDomain}/admin`; // Where to return after OAuth
+    
+    let oauthUrl = '';
+    
+    switch (provider) {
+      case 'Teams':
+        // Microsoft Teams OAuth 2.0 endpoint
+        const teamsParams = new URLSearchParams({
+          client_id: 'your-teams-client-id', // Would need to be configured
+          response_type: 'code',
+          redirect_uri: redirectUri,
+          scope: 'https://graph.microsoft.com/User.Read',
+          state: 'teams-login'
+        });
+        oauthUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?${teamsParams}`;
+        break;
+        
+      case 'Google':
+        // Google OAuth 2.0 endpoint
+        const googleParams = new URLSearchParams({
+          client_id: 'your-google-client-id.apps.googleusercontent.com', // Would need to be configured
+          redirect_uri: redirectUri,
+          response_type: 'code',
+          scope: 'openid email profile',
+          state: 'google-login'
+        });
+        oauthUrl = `https://accounts.google.com/o/oauth2/v2/auth?${googleParams}`;
+        break;
+        
+      case 'LinkedIn':
+        // LinkedIn OAuth 2.0 endpoint
+        const linkedinParams = new URLSearchParams({
+          client_id: 'your-linkedin-client-id', // Would need to be configured
+          redirect_uri: redirectUri,
+          response_type: 'code',
+          scope: 'r_liteprofile r_emailaddress',
+          state: 'linkedin-login'
+        });
+        oauthUrl = `https://www.linkedin.com/oauth/v2/authorization?${linkedinParams}`;
+        break;
+        
+      default:
+        setIsLoading(null);
+        return;
+    }
+    
+    // Redirect to the OAuth provider
+    window.location.href = oauthUrl;
   };
 
   return (
