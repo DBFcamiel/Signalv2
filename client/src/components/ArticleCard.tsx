@@ -3,45 +3,32 @@ import { ThumbsUp, ThumbsDown } from 'lucide-react';
 import { Article } from '../../../shared/schema';
 import { apiRequest, queryClient } from '../lib/queryClient';
 
-// Import generated images
-import aiWorkspaceImage from '@assets/generated_images/AI_AEC_workspace_technology_e47ff6b2.png';
-import digitalConstructionImage from '@assets/generated_images/Digital_construction_site_technology_fbd4f1ae.png';
-import aiArchitectureImage from '@assets/generated_images/AI_generative_architecture_design_4ef61352.png';
-import bimSoftwareImage from '@assets/generated_images/BIM_software_market_interface_3e9318a1.png';
-import sketchToArchImage from '@assets/generated_images/Sketch_to_architecture_AI_be820792.png';
-
 interface ArticleCardProps {
   article?: Article;
   index: number;
   zoomLevel: number;
 }
 
-// Function to get appropriate image for article based on category and content
-const getArticleImage = (article: Article): string | null => {
-  // Map articles to appropriate images based on their content
-  if (article.title.toLowerCase().includes('generative ai') || 
-      article.category === 'latest-ai' || 
-      article.title.toLowerCase().includes('ai')) {
-    return aiArchitectureImage;
-  }
-  if (article.title.toLowerCase().includes('digital transformation') ||
-      article.title.toLowerCase().includes('digital twin')) {
-    return digitalConstructionImage;
-  }
-  if (article.title.toLowerCase().includes('sketch') && 
-      article.title.toLowerCase().includes('architecture')) {
-    return sketchToArchImage;
-  }
-  if (article.title.toLowerCase().includes('software') ||
-      article.title.toLowerCase().includes('bim')) {
-    return bimSoftwareImage;
-  }
-  if (article.category === 'technology' || 
-      article.category === 'research') {
-    return aiWorkspaceImage;
-  }
-  return null;
-};
+const loremTitles = [
+  'Smart Cities Protocol Transforms Infrastructure',
+  'AI Revolutionizes Traffic Flow Systems',
+  'Green Building Standards Achieve Milestones',
+  'Digital Twin Technology Advances Planning',
+  'IoT Sensors Enable Real-Time Monitoring',
+  'Renewable Energy Enhances Smart Grids',
+  'Autonomous Vehicles Progress in Cities',
+  'Data Analytics Improves Resource Management',
+  'Blockchain Secures Municipal Systems',
+  'Machine Learning Optimizes Transportation'
+];
+
+const loremExcerpts = [
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.',
+  'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.',
+  'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.',
+  'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.',
+  'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium.'
+];
 
 export default function ArticleCard({ article, index, zoomLevel }: ArticleCardProps) {
   const voteMutation = useMutation({
@@ -56,14 +43,22 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
     voteMutation.mutate({ articleId, type });
   };
 
-  // Use actual article data when available, show empty placeholder otherwise
-  const displayArticle = article;
-  const articleImage = article ? getArticleImage(article) : null;
-  
-  // If no article, render empty grid cell
-  if (!article) {
-    return <div className="bg-gray-100 border border-gray-300 min-h-[100px]"></div>;
-  }
+  // Generate lorem ipsum content if no article provided
+  const displayArticle = article || {
+    id: `placeholder-${index}`,
+    title: loremTitles[index % loremTitles.length],
+    excerpt: loremExcerpts[index % loremExcerpts.length],
+    category: 'technology',
+    importance: Math.floor(Math.random() * 4) + 1,
+    author: 'Lorem Author',
+    upvotes: Math.floor(Math.random() * 100) + 10,
+    downvotes: Math.floor(Math.random() * 10) + 1,
+    content: '',
+    publishedAt: new Date().toISOString(),
+    imageUrl: null,
+    columnPosition: null,
+    rowPosition: null,
+  };
 
   const getColumnSpan = (importance: number) => {
     switch (importance) {
@@ -130,22 +125,13 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
       className={`bg-white border border-gray-300 ${getColumnSpan(displayArticle.importance)} hover:shadow-sm transition-shadow`}
       data-testid={`article-card-${displayArticle.id}`}
     >
-      {/* Article image or halftone placeholder */}
-      {articleImage ? (
-        <img
-          src={articleImage}
-          alt={displayArticle.title}
-          className={`w-full ${getImageHeight(displayArticle.importance)} object-cover`}
-          data-testid={`img-article-${displayArticle.id}`}
-        />
-      ) : (
-        <div 
-          className={`halftone-effect halftone-strong w-full ${getImageHeight(displayArticle.importance)}`}
-          style={{
-            backgroundSize: `${Math.max(3, 5/zoomLevel)}px ${Math.max(3, 5/zoomLevel)}px`
-          }}
-        ></div>
-      )}
+      {/* Halftone placeholder image */}
+      <div 
+        className={`halftone-effect halftone-strong w-full ${getImageHeight(displayArticle.importance)}`}
+        style={{
+          backgroundSize: `${Math.max(3, 5/zoomLevel)}px ${Math.max(3, 5/zoomLevel)}px`
+        }}
+      ></div>
       
       {/* Article content */}
       <div className={getPadding(displayArticle.importance)}>
