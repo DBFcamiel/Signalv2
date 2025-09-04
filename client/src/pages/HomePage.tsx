@@ -203,7 +203,7 @@ export default function HomePage() {
               Friday, August 29, 2025 | Issue No. 247
             </p>
             <div className="flex justify-end items-center mt-1 space-x-4">
-              <a href="/admin" className="text-white text-xs hover:text-gray-300" data-testid="link-editor-login">
+              <a href="/admin/login" className="text-white text-xs hover:text-gray-300" data-testid="link-editor-login">
                 Editor Login
               </a>
               <Dialog open={isFollowModalOpen} onOpenChange={setIsFollowModalOpen}>
