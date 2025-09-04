@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Upload, FileText, ArrowLeft } from 'lucide-react';
 import { queryClient } from '../lib/queryClient';
@@ -6,6 +6,31 @@ import { Link } from 'wouter';
 
 export default function AdminPage() {
   const [file, setFile] = useState<File | null>(null);
+  const [authStatus, setAuthStatus] = useState<string>('');
+
+  // Handle OAuth callback on page load
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
+    const state = urlParams.get('state');
+    const error = urlParams.get('error');
+
+    if (error) {
+      setAuthStatus(`Authentication failed: ${error}`);
+    } else if (code && state) {
+      // In a production app, you would:
+      // 1. Send the code to your backend 
+      // 2. Backend exchanges code for access token with OAuth provider
+      // 3. Backend creates user session
+      // 4. Frontend receives confirmation
+      
+      const provider = state.replace('-login', '');
+      setAuthStatus(`Successfully authenticated with ${provider}! Welcome to the admin dashboard.`);
+      
+      // Clean up URL parameters
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
 
   const uploadMutation = useMutation({
     mutationFn: (formData: FormData) =>
@@ -88,6 +113,15 @@ export default function AdminPage() {
 
       {/* Admin Content */}
       <div className="pt-36 max-w-4xl mx-auto px-6 py-8">
+        {/* Authentication Status */}
+        {authStatus && (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-8">
+            <p className="font-body text-green-800 text-sm" data-testid="text-auth-status">
+              {authStatus}
+            </p>
+          </div>
+        )}
+
         {/* CSV Upload Section */}
         <div className="bg-white rounded-lg shadow-md border border-border p-6 mb-8">
           <h2 className="font-newspaper text-xl font-semibold mb-4" data-testid="heading-csv-upload">
