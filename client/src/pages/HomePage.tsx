@@ -163,10 +163,10 @@ export default function HomePage() {
           
           {/* Center - Zoom Controls */}
           <div className="flex items-center">
-            <div className="flex items-center bg-white bg-opacity-20 backdrop-blur-sm rounded border border-white border-opacity-30">
+            <div className="flex items-center">
               <button
                 onClick={() => setZoomLevel(Math.max(zoomLevel / 1.2, 0.1))}
-                className="p-2 hover:bg-white hover:bg-opacity-20 rounded-l text-white"
+                className="p-2 hover:bg-pink-600 hover:bg-opacity-20 rounded-l text-pink-500 hover:text-pink-400"
                 data-testid="button-zoom-out"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -180,7 +180,7 @@ export default function HomePage() {
               </span>
               <button
                 onClick={() => setZoomLevel(Math.min(zoomLevel * 1.2, 3))}
-                className="p-2 hover:bg-white hover:bg-opacity-20 rounded-r text-white"
+                className="p-2 hover:bg-pink-600 hover:bg-opacity-20 rounded-r text-pink-500 hover:text-pink-400"
                 data-testid="button-zoom-in"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
