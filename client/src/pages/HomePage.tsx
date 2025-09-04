@@ -204,11 +204,13 @@ export default function HomePage() {
             <p className="font-body text-xs text-gray-400" data-testid="text-current-date">
               Friday, August 29, 2025 | Issue No. 247
             </p>
-            <div className="flex justify-end mt-2">
-              <div className="flex items-center space-x-4">
+            <div className="flex justify-end items-center mt-1 space-x-4">
+              <a href="/admin" className="text-white text-xs hover:text-gray-300" data-testid="link-editor-login">
+                Editor Login
+              </a>
               <Dialog open={isFollowModalOpen} onOpenChange={setIsFollowModalOpen}>
                 <DialogTrigger asChild>
-                  <button className="bg-white bg-opacity-20 backdrop-blur-md text-white px-5 py-2 text-base font-semibold rounded-lg border border-white border-opacity-30 hover:bg-opacity-30 transition-all duration-200 shadow-lg" data-testid="button-follow">
+                  <button className="bg-white bg-opacity-20 backdrop-blur-md text-white px-5 py-1.5 text-base font-semibold rounded-lg border border-white border-opacity-30 hover:bg-opacity-30 transition-all duration-200 shadow-lg" data-testid="button-follow">
                     Follow
                   </button>
                 </DialogTrigger>
@@ -259,10 +261,6 @@ export default function HomePage() {
                   </Form>
                 </DialogContent>
               </Dialog>
-              <a href="/admin" className="text-white text-xs hover:text-gray-300" data-testid="link-editor-login">
-                Editor Login
-              </a>
-              </div>
             </div>
           </div>
         </div>
