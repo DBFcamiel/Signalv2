@@ -5,7 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Article } from '../../../shared/schema';
 import NewspaperGrid from '../components/NewspaperGrid';
-import ZoomControls from '../components/ZoomControls';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -157,9 +156,41 @@ export default function HomePage() {
         <div className="px-6 py-4 flex justify-between items-start h-full">
           {/* Left Side - SIGNAL */}
           <div className="flex items-center h-full">
-            <h1 className="font-newspaper font-black text-[96px]" data-testid="heading-signal" style={{ fontFamily: 'IBM Plex Sans' }}>
+            <h1 className="font-newspaper font-black text-6xl" data-testid="heading-signal" style={{ fontFamily: 'IBM Plex Sans' }}>
               SIGNAL
             </h1>
+          </div>
+          
+          {/* Center - Zoom Controls */}
+          <div className="flex items-center">
+            <div className="flex items-center bg-white bg-opacity-20 backdrop-blur-sm rounded border border-white border-opacity-30">
+              <button
+                onClick={() => setZoomLevel(Math.max(zoomLevel / 1.2, 0.1))}
+                className="p-2 hover:bg-white hover:bg-opacity-20 rounded-l text-white"
+                data-testid="button-zoom-out"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2"/>
+                  <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2"/>
+                  <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2"/>
+                </svg>
+              </button>
+              <span className="px-3 py-2 text-sm font-body text-white" data-testid="text-zoom-level">
+                {Math.round(zoomLevel * 100)}%
+              </span>
+              <button
+                onClick={() => setZoomLevel(Math.min(zoomLevel * 1.2, 3))}
+                className="p-2 hover:bg-white hover:bg-opacity-20 rounded-r text-white"
+                data-testid="button-zoom-in"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2"/>
+                  <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2"/>
+                  <line x1="11" y1="8" x2="11" y2="14" stroke="currentColor" strokeWidth="2"/>
+                  <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2"/>
+                </svg>
+              </button>
+            </div>
           </div>
           
           {/* Right Side - Platform Info */}
@@ -177,11 +208,11 @@ export default function HomePage() {
               <div className="flex items-center space-x-4">
               <Dialog open={isFollowModalOpen} onOpenChange={setIsFollowModalOpen}>
                 <DialogTrigger asChild>
-                  <button className="bg-white text-black px-3 py-1 text-xs font-medium rounded" data-testid="button-follow">
+                  <button className="bg-white bg-opacity-20 backdrop-blur-md text-white px-6 py-3 text-lg font-semibold rounded-lg border border-white border-opacity-30 hover:bg-opacity-30 transition-all duration-200 shadow-lg" data-testid="button-follow">
                     Follow
                   </button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-md bg-pink-50 border-pink-200">
+                <DialogContent className="sm:max-w-md bg-pink-50 bg-opacity-90 backdrop-blur-md border-pink-200 shadow-2xl">
                   <DialogHeader>
                     <DialogTitle className="text-pink-900">Follow UrbanTech Insight Platform</DialogTitle>
                     <DialogDescription className="text-pink-700">
@@ -298,10 +329,6 @@ export default function HomePage() {
 
         {/* Zoomable Content Area */}
         <main className="ml-48 flex-1">
-          <ZoomControls 
-            zoomLevel={zoomLevel}
-            onZoomChange={setZoomLevel}
-          />
           
           <NewspaperGrid 
             articles={filteredArticles}
