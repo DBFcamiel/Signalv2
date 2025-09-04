@@ -156,7 +156,7 @@ export default function HomePage() {
         <div className="px-6 py-4 flex items-center h-full relative">
           {/* Left Side - SIGNAL */}
           <div className="flex items-center h-full">
-            <h1 className="font-newspaper font-black text-6xl" data-testid="heading-signal" style={{ fontFamily: 'IBM Plex Sans' }}>
+            <h1 className="font-newspaper font-black text-8xl leading-none" data-testid="heading-signal" style={{ fontFamily: 'IBM Plex Sans' }}>
               SIGNAL
             </h1>
           </div>
