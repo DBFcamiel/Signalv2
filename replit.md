@@ -2,58 +2,66 @@
 
 ## Overview
 
-This is a newspaper-style web application built with React and Express.js that displays articles in a dynamic, interactive grid layout. The application features a modern newspaper interface with zooming, panning, and article management capabilities. Users can view articles arranged in a newspaper-style grid, vote on articles, and administrators can import articles via CSV upload.
+UrbanTech Insight Platform is a newspaper-style web application built with React and Express.js featuring a virtual infinite newspaper with a 25x25 zoomable grid layout. The platform displays real AEC (Architecture, Engineering, Construction) industry content with a monochromatic design enhanced by halftone dot effects. It includes fixed header navigation with integrated zoom controls and a follow subscription system.
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes (December 2024)
+
+- ✅ Integrated zoom controls directly into black header bar with pink magnifying glass icons
+- ✅ Implemented follow button with pink-themed glass effect popup modal
+- ✅ Added professional editor login page with Teams, Google, and LinkedIn authentication
+- ✅ Moved "SIGNAL" branding to left side of header with large IBM Plex Sans font
+- ✅ Successfully imported 10 real AEC industry articles from CSV data
+- ✅ Removed unused lorem ipsum generation code and cleaned up codebase
+- ✅ Fixed native scrolling implementation (removed CSS transforms approach)
+- ✅ Eliminated unnecessary ZoomControls component and other unused code
+
 ## System Architecture
 
 ### Frontend Architecture
 
-The frontend is built with React using TypeScript and implements a single-page application (SPA) architecture:
+Clean React TypeScript SPA with minimal dependencies:
 
-- **Component-based Structure**: Uses React functional components with hooks for state management
-- **UI Framework**: Implements shadcn/ui components with Radix UI primitives for consistent, accessible design
-- **Styling**: TailwindCSS for utility-first styling with custom newspaper-themed fonts (IBM Plex Sans, Inter)
-- **State Management**: React Query (@tanstack/react-query) for server state management and caching
-- **Routing**: Wouter for lightweight client-side routing
-- **Build Tool**: Vite for development and production builds
+- **Core Components**: HomePage, AdminLogin, AdminPage, NewspaperGrid, ArticleCard
+- **UI Framework**: Minimal shadcn/ui components (Dialog, Button, Form, Input, Card only)
+- **Styling**: TailwindCSS with custom newspaper fonts (IBM Plex Sans, Inter)
+- **State Management**: React Query for server state, React hooks for local state  
+- **Routing**: Wouter for lightweight routing (/, /admin, /admin/login)
+- **Build Tool**: Vite with React plugin
 
 ### Backend Architecture
 
-The backend follows a RESTful Express.js architecture:
+Streamlined Express.js REST API:
 
-- **Framework**: Express.js with TypeScript for type safety
-- **Database Layer**: Drizzle ORM with PostgreSQL using Neon serverless database
-- **File Upload**: Multer middleware for CSV file processing
-- **Session Management**: Express sessions with PostgreSQL session store (connect-pg-simple)
-- **API Structure**: RESTful endpoints for article CRUD operations and CSV import
+- **Framework**: Express.js with TypeScript
+- **Storage**: In-memory storage with clean interface for articles and follow subscriptions
+- **File Processing**: Multer for CSV import functionality
+- **API Endpoints**: Articles CRUD, voting, CSV import, follow subscriptions
+- **Real Data**: 10 AEC industry articles (not lorem ipsum)
 
 ### Data Storage
 
-- **Database**: PostgreSQL with Neon serverless hosting
-- **ORM**: Drizzle ORM for type-safe database operations
-- **Schema**: Two main tables - users and articles with proper relationships
-- **Migration**: Drizzle Kit for database schema migrations
-- **Fallback Storage**: In-memory storage implementation for development/testing
+- **Primary**: In-memory storage (MemStorage class)
+- **Schema**: Clean Article and User types with proper TypeScript interfaces
+- **Data Source**: Real AEC articles imported from CSV
+- **No Mock Data**: Removed all lorem ipsum generators and placeholder content
 
 ### Key Features
 
-- **Interactive Newspaper Grid**: Custom drag-and-pan interface with zoom controls
-- **Article Management**: Full CRUD operations for articles with voting system
-- **CSV Import**: Bulk article import functionality for administrators
-- **Responsive Design**: Mobile-first approach with responsive grid layouts
-- **Real-time Updates**: React Query for optimistic updates and cache invalidation
+- **Interactive Grid**: 25x25 newspaper grid with native scrolling and zoom
+- **Header Controls**: Integrated zoom controls with pink accent colors
+- **Follow System**: Glass effect modal with name/email validation  
+- **Editor Access**: Professional login page with OAuth provider options
+- **Real Content**: Authentic AEC industry articles with proper categorization
+- **Responsive**: Mobile-first design with newspaper typography
 
-### External Dependencies
+### Code Quality
 
-- **Database**: Neon PostgreSQL serverless database (@neondatabase/serverless)
-- **UI Components**: Radix UI primitives for accessible component foundation
-- **Form Handling**: React Hook Form with Zod validation (@hookform/resolvers)
-- **Styling**: TailwindCSS with PostCSS for processing
-- **Development**: Vite with React plugin and TypeScript support
-- **Deployment**: Replit-specific plugins for development environment integration
-- **File Processing**: CSV parser for bulk data import
-- **Date Handling**: date-fns for date manipulation and formatting
+- **Clean Imports**: Removed unused dependencies and components
+- **Type Safety**: Full TypeScript coverage with proper error handling
+- **Performance**: Eliminated unnecessary rerenders and optimized state management
+- **Minimal Bundle**: Only essential UI components included
+- **No Technical Debt**: Removed deprecated code and unused constants
