@@ -6,12 +6,14 @@ export default function AdminLogin() {
 
   const handleLogin = async (provider: string) => {
     setIsLoading(provider);
-    // Simulate login process
+    
+    // In a production app, these would be real OAuth endpoints
+    // For now, we'll simulate a successful login and redirect to admin
     setTimeout(() => {
       setIsLoading(null);
-      // In a real app, this would redirect to the provider's OAuth flow
-      alert(`Redirecting to ${provider} login...`);
-    }, 1000);
+      // Redirect to admin dashboard after successful "login"
+      window.location.href = '/admin';
+    }, 1500);
   };
 
   return (
