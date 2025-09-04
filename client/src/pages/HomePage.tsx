@@ -153,7 +153,7 @@ export default function HomePage() {
       </nav>
       {/* Fixed Platform Header with Inverted Colors */}
       <header className="fixed top-12 left-0 right-0 bg-black text-white z-40 h-32">
-        <div className="px-6 py-4 flex justify-between items-start h-full">
+        <div className="px-6 py-4 flex items-center h-full relative">
           {/* Left Side - SIGNAL */}
           <div className="flex items-center h-full">
             <h1 className="font-newspaper font-black text-6xl" data-testid="heading-signal" style={{ fontFamily: 'IBM Plex Sans' }}>
@@ -162,39 +162,37 @@ export default function HomePage() {
           </div>
           
           {/* Center - Zoom Controls */}
-          <div className="flex items-center">
-            <div className="flex items-center">
-              <button
-                onClick={() => setZoomLevel(Math.max(zoomLevel / 1.2, 0.1))}
-                className="p-2 hover:bg-pink-600 hover:bg-opacity-20 rounded-l text-pink-500 hover:text-pink-400"
-                data-testid="button-zoom-out"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2"/>
-                  <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2"/>
-                  <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2"/>
-                </svg>
-              </button>
-              <span className="px-3 py-2 text-sm font-body text-white" data-testid="text-zoom-level">
-                {Math.round(zoomLevel * 100)}%
-              </span>
-              <button
-                onClick={() => setZoomLevel(Math.min(zoomLevel * 1.2, 3))}
-                className="p-2 hover:bg-pink-600 hover:bg-opacity-20 rounded-r text-pink-500 hover:text-pink-400"
-                data-testid="button-zoom-in"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2"/>
-                  <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2"/>
-                  <line x1="11" y1="8" x2="11" y2="14" stroke="currentColor" strokeWidth="2"/>
-                  <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2"/>
-                </svg>
-              </button>
-            </div>
+          <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center">
+            <button
+              onClick={() => setZoomLevel(Math.max(zoomLevel / 1.2, 0.1))}
+              className="p-2 hover:bg-pink-600 hover:bg-opacity-20 rounded-l text-pink-500 hover:text-pink-400"
+              data-testid="button-zoom-out"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2"/>
+                <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2"/>
+                <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2"/>
+              </svg>
+            </button>
+            <span className="px-3 py-2 text-sm font-body text-white" data-testid="text-zoom-level">
+              {Math.round(zoomLevel * 100)}%
+            </span>
+            <button
+              onClick={() => setZoomLevel(Math.min(zoomLevel * 1.2, 3))}
+              className="p-2 hover:bg-pink-600 hover:bg-opacity-20 rounded-r text-pink-500 hover:text-pink-400"
+              data-testid="button-zoom-in"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2"/>
+                <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2"/>
+                <line x1="11" y1="8" x2="11" y2="14" stroke="currentColor" strokeWidth="2"/>
+                <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2"/>
+              </svg>
+            </button>
           </div>
           
           {/* Right Side - Platform Info */}
-          <div className="text-right">
+          <div className="ml-auto text-right">
             <h2 className="font-newspaper font-bold text-2xl mb-1" data-testid="heading-platform-title">
               UrbanTech Insight Platform
             </h2>
