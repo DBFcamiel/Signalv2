@@ -43,6 +43,15 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
     voteMutation.mutate({ articleId, type });
   };
 
+  // Debug: Log article data
+  if (article && index < 5) {
+    console.log(`Article ${index}:`, {
+      title: article.title?.substring(0, 30),
+      imageUrl: article.imageUrl,
+      hasImage: !!article.imageUrl
+    });
+  }
+
   // Generate lorem ipsum content if no article provided
   const displayArticle = article || {
     id: `placeholder-${index}`,
@@ -132,6 +141,8 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
           alt={displayArticle.title}
           className={`w-full ${getImageHeight(displayArticle.importance)} object-cover`}
           data-testid={`image-${displayArticle.id}`}
+          onLoad={() => console.log('Image loaded successfully:', displayArticle.imageUrl)}
+          onError={(e) => console.error('Image failed to load:', displayArticle.imageUrl, e)}
         />
       ) : (
         <div 
@@ -140,6 +151,13 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
             backgroundSize: `${Math.max(3, 5/zoomLevel)}px ${Math.max(3, 5/zoomLevel)}px`
           }}
         ></div>
+      )}
+      
+      {/* Debug info */}
+      {displayArticle.imageUrl && (
+        <div className="absolute top-1 left-1 bg-red-500 text-white text-xs p-1 z-10">
+          IMG: {displayArticle.imageUrl.substring(0, 20)}...
+        </div>
       )}
       
       {/* Article content */}
