@@ -125,13 +125,22 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
       className={`bg-white border border-gray-300 ${getColumnSpan(displayArticle.importance)} hover:shadow-sm transition-shadow`}
       data-testid={`article-card-${displayArticle.id}`}
     >
-      {/* Halftone placeholder image */}
-      <div 
-        className={`halftone-effect halftone-strong w-full ${getImageHeight(displayArticle.importance)}`}
-        style={{
-          backgroundSize: `${Math.max(3, 5/zoomLevel)}px ${Math.max(3, 5/zoomLevel)}px`
-        }}
-      ></div>
+      {/* Image or halftone placeholder */}
+      {displayArticle.imageUrl ? (
+        <img 
+          src={displayArticle.imageUrl}
+          alt={displayArticle.title}
+          className={`w-full ${getImageHeight(displayArticle.importance)} object-cover`}
+          data-testid={`image-${displayArticle.id}`}
+        />
+      ) : (
+        <div 
+          className={`halftone-effect halftone-strong w-full ${getImageHeight(displayArticle.importance)}`}
+          style={{
+            backgroundSize: `${Math.max(3, 5/zoomLevel)}px ${Math.max(3, 5/zoomLevel)}px`
+          }}
+        ></div>
+      )}
       
       {/* Article content */}
       <div className={getPadding(displayArticle.importance)}>
