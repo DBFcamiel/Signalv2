@@ -269,7 +269,7 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
       <div className="w-full relative overflow-hidden h-full">
         <div 
           className="absolute whitespace-nowrap flex items-start h-full pt-0.5"
-          style={{ animation: 'dotMatrixScroll 6s linear infinite' }}
+          style={{ animation: 'dotMatrixScroll 12s linear infinite' }}
         >
           {bannerMessages.map((message, index) => (
             <span key={index} className="inline-flex items-start">
