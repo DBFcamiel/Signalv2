@@ -1,8 +1,13 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { apiRequest } from '@/lib/queryClient';
 
 export default function AdminLogin() {
   const [isLoading, setIsLoading] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
 
   const handleLogin = async (provider: string) => {
     setIsLoading(provider);
@@ -58,6 +63,32 @@ export default function AdminLogin() {
     window.location.href = oauthUrl;
   };
 
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading('email');
+    setError('');
+    setSuccess('');
+
+    try {
+      const response = await apiRequest('POST', '/api/auth/login', {
+        email,
+        password
+      });
+
+      setSuccess('Login successful! Redirecting to admin dashboard...');
+      
+      // Redirect to admin page after successful login
+      setTimeout(() => {
+        window.location.href = '/admin';
+      }, 1500);
+      
+    } catch (error: any) {
+      setError(error.message || 'Login failed. Please try again.');
+    } finally {
+      setIsLoading(null);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="w-full max-w-md">
@@ -72,6 +103,75 @@ export default function AdminLogin() {
             <p className="text-gray-600 text-sm">
               Sign in to access the UrbanTech Insight Platform editorial dashboard
             </p>
+          </div>
+
+          {/* Email/Password Login Form */}
+          <form onSubmit={handleEmailLogin} className="space-y-4 mb-6">
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter your email"
+                data-testid="input-email"
+              />
+            </div>
+            
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+                Password
+              </label>
+              <input
+                type="password"
+                id="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter your password"
+                data-testid="input-password"
+              />
+            </div>
+
+            {error && (
+              <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3" data-testid="text-error">
+                {error}
+              </div>
+            )}
+
+            {success && (
+              <div className="text-green-600 text-sm bg-green-50 border border-green-200 rounded-md p-3" data-testid="text-success">
+                {success}
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              disabled={isLoading === 'email'}
+              className="w-full bg-black hover:bg-gray-800 text-white py-3"
+              data-testid="button-login-email"
+            >
+              {isLoading === 'email' ? (
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+              ) : (
+                'Sign In with Email'
+              )}
+            </Button>
+          </form>
+
+          <div className="relative mb-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-gray-300"></div>
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="px-2 bg-white text-gray-500">Or continue with</span>
+            </div>
           </div>
 
           <div className="space-y-4">
