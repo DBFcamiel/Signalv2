@@ -245,7 +245,12 @@ export default function HomePage() {
         <NewsTicker highlights={newsHighlights} />
       </div>
       {/* Main Layout */}
-      <div className="pt-52 flex">
+      <div 
+        className="flex transition-all duration-300 ease-out"
+        style={{
+          paddingTop: `${208 - cumulativeScroll.y}px`
+        }}
+      >
         {/* Fixed Sections Sidebar */}
         <aside 
           className="fixed-sidebar bg-white border-r border-border"
