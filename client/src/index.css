@@ -208,6 +208,16 @@
   animation: scroll 60s linear infinite;
 }
 
+/* Dot matrix banner 3-second scrolling */
+@keyframes dotMatrixScroll {
+  0% {
+    transform: translateX(100vw);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
 @media (max-width: 768px) {
   .newspaper-grid {
     min-width: 3000px;

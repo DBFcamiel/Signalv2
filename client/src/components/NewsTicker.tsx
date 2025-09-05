@@ -51,13 +51,13 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
       [1,0,0,0,0]
     ],
     'I': [
-      [0,1,1,1,0],
-      [0,0,1,0,0],
-      [0,0,1,0,0],
-      [0,0,1,0,0],
-      [0,0,1,0,0],
-      [0,0,1,0,0],
-      [0,1,1,1,0]
+      [1,1,1],
+      [0,1,0],
+      [0,1,0],
+      [0,1,0],
+      [0,1,0],
+      [0,1,0],
+      [1,1,1]
     ],
     'X': [
       [1,0,0,0,1],
@@ -195,13 +195,13 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
       [1,1,1,1,0]
     ],
     ' ': [
-      [0,0,0,0,0],
-      [0,0,0,0,0],
-      [0,0,0,0,0],
-      [0,0,0,0,0],
-      [0,0,0,0,0],
-      [0,0,0,0,0],
-      [0,0,0,0,0]
+      [0,0,0],
+      [0,0,0],
+      [0,0,0],
+      [0,0,0],
+      [0,0,0],
+      [0,0,0],
+      [0,0,0]
     ]
   };
 
@@ -209,19 +209,26 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
     const chars = text.toUpperCase().split('');
     
     return (
-      <div className="inline-flex items-center mx-4">
+      <div className="inline-flex items-start">
         {chars.map((char, charIndex) => {
           const pattern = dotPatterns[char] || dotPatterns[' '];
+          
           return (
-            <div key={charIndex} className="inline-grid grid-cols-5 gap-0.5 mx-1">
-              {pattern.flat().map((dot, dotIndex) => (
-                <div
-                  key={dotIndex}
-                  className={`w-1 h-1 rounded-full ${dot ? 'bg-white' : 'bg-transparent'}`}
-                  style={{
-                    boxShadow: dot ? '0 0 2px white, 0 0 4px white' : 'none'
-                  }}
-                />
+            <div key={charIndex} className="inline-flex flex-col mr-1">
+              {pattern.map((row, rowIndex) => (
+                <div key={rowIndex} className="flex mb-0.5">
+                  {row.map((dot, colIndex) => (
+                    <div
+                      key={colIndex}
+                      className={`mr-0.5 ${dot ? 'bg-white' : 'bg-transparent'}`}
+                      style={{
+                        width: '2px',
+                        height: '2px',
+                        boxShadow: dot ? '0 0 1px white' : 'none'
+                      }}
+                    />
+                  ))}
+                </div>
               ))}
             </div>
           );
@@ -229,6 +236,22 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
       </div>
     );
   };
+
+  const PinkSeparator = () => (
+    <div className="mx-3 flex flex-col">
+      {Array.from({ length: 7 }).map((_, index) => (
+        <div
+          key={index}
+          className="mb-0.5"
+          style={{
+            width: '2px',
+            height: '2px',
+            backgroundColor: '#ec4899'
+          }}
+        />
+      ))}
+    </div>
+  );
 
   const bannerMessages = [
     "FROM PIXEL",
@@ -238,34 +261,21 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
   ];
 
   return (
-    <div className="fixed top-44 left-0 right-0 bg-black h-8 overflow-hidden z-30 border-b border-gray-800 relative">
-      {/* Dark grid background */}
-      <div 
-        className="absolute inset-0"
-        style={{
-          backgroundImage: 'radial-gradient(circle, #111 0.5px, transparent 0.5px)',
-          backgroundSize: '4px 4px',
-          opacity: 0.3
-        }}
-      />
-      
-      <div className="flex items-center h-full relative z-10">
-        {/* Scrolling dot matrix text */}
-        <div className="w-full relative overflow-hidden">
-          <div className="absolute whitespace-nowrap animate-scroll flex items-center h-full">
-            {bannerMessages.map((message, index) => (
-              <span key={index} className="inline-flex items-center">
-                <DotMatrixText text={message} />
-                {index < bannerMessages.length - 1 && (
-                  <div className="mx-4 flex space-x-1">
-                    <div className="w-1 h-1 rounded-full bg-white opacity-50" />
-                    <div className="w-1 h-1 rounded-full bg-white opacity-50" />
-                    <div className="w-1 h-1 rounded-full bg-white opacity-50" />
-                  </div>
-                )}
-              </span>
-            ))}
-          </div>
+    <div 
+      className="fixed top-44 left-0 right-0 bg-black overflow-hidden z-30 border border-pink-500 relative" 
+      style={{ height: '21px' }}
+    >
+      <div className="w-full relative overflow-hidden h-full">
+        <div 
+          className="absolute whitespace-nowrap flex items-start h-full pt-0.5"
+          style={{ animation: 'dotMatrixScroll 3s linear infinite' }}
+        >
+          {bannerMessages.map((message, index) => (
+            <span key={index} className="inline-flex items-start">
+              <DotMatrixText text={message} />
+              {index < bannerMessages.length - 1 && <PinkSeparator />}
+            </span>
+          ))}
         </div>
       </div>
     </div>
