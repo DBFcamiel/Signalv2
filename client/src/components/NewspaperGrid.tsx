@@ -17,6 +17,23 @@ export default function NewspaperGrid({
   const containerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
+  // Calculate dynamic grid properties based on zoom level
+  const calculateGridProperties = (zoom: number) => {
+    // Base configuration
+    const baseColumns = 25;
+    const baseGap = 16;
+    
+    // Dynamic scaling: more columns when zoomed out, fewer when zoomed in
+    const effectiveColumns = Math.max(15, Math.min(50, Math.round(baseColumns / Math.sqrt(zoom))));
+    const effectiveGap = Math.max(4, baseGap * zoom);
+    
+    return {
+      columns: effectiveColumns,
+      gap: effectiveGap,
+      scale: Math.max(0.5, Math.min(1.5, zoom))
+    };
+  };
+
   // Mouse handling removed - using native scroll instead
 
   const handleWheel = (e: React.WheelEvent) => {
@@ -68,6 +85,10 @@ export default function NewspaperGrid({
 
   // Removed mouse event listeners - using native scroll
 
+  // Get current grid properties
+  const gridProps = calculateGridProperties(zoomLevel);
+  const totalCells = gridProps.columns * gridProps.columns;
+
   return (
     <div 
       ref={containerRef}
@@ -82,11 +103,13 @@ export default function NewspaperGrid({
         ref={gridRef}
         className="newspaper-grid"
         style={{
-          transform: `scale(${zoomLevel})`,
-        }}
+          '--grid-columns': gridProps.columns,
+          '--grid-gap': `${gridProps.gap}px`,
+          transform: `scale(${gridProps.scale})`,
+        } as React.CSSProperties}
         data-testid="grid-articles"
       >
-        {Array.from({ length: 625 }, (_, index) => {
+        {Array.from({ length: totalCells }, (_, index) => {
           const article = articles[index];
           return (
             <ArticleCard
