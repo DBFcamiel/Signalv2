@@ -25,7 +25,7 @@ export default function HomePage() {
   const [zoomLevel, setZoomLevel] = useState(1);
   const [selectedSection, setSelectedSection] = useState('all');
   const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
-  const [isNavigationHidden, setIsNavigationHidden] = useState(false);
+  const [scrollPosition, setScrollPosition] = useState({ x: 0, y: 0 });
 
   // News ticker highlights - real AEC industry updates
   const newsHighlights = [
@@ -73,19 +73,9 @@ export default function HomePage() {
     ? allArticles 
     : allArticles.filter(article => article.category === selectedSection);
 
-  // Handle scroll position to auto-hide navigation
+  // Handle scroll position to move navigation
   const handleScroll = (scrollX: number, scrollY: number) => {
-    const hideThreshold = 100;
-    const showThreshold = 50;
-    
-    const shouldHide = scrollX > hideThreshold || scrollY > hideThreshold;
-    const shouldShow = scrollX < showThreshold && scrollY < showThreshold;
-    
-    if (shouldHide && !isNavigationHidden) {
-      setIsNavigationHidden(true);
-    } else if (shouldShow && isNavigationHidden) {
-      setIsNavigationHidden(false);
-    }
+    setScrollPosition({ x: scrollX, y: scrollY });
   };
 
   if (isLoading) {
@@ -118,9 +108,10 @@ export default function HomePage() {
       </nav>
       {/* Fixed Platform Header with Inverted Colors */}
       <header 
-        className={`fixed top-12 left-0 right-0 bg-black text-white z-40 h-32 transition-transform duration-300 ease-in-out ${
-          isNavigationHidden ? '-translate-y-full' : 'translate-y-0'
-        }`}
+        className="fixed top-12 left-0 right-0 bg-black text-white z-40 h-32"
+        style={{
+          transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`
+        }}
       >
         <div className="px-6 py-4 flex items-center h-full relative">
           {/* Left Side - SIGNAL */}
@@ -236,9 +227,10 @@ export default function HomePage() {
       <div className="pt-52 flex">
         {/* Fixed Sections Sidebar */}
         <aside 
-          className={`fixed-sidebar bg-white border-r border-border transition-transform duration-300 ease-in-out ${
-            isNavigationHidden ? '-translate-x-full' : 'translate-x-0'
-          }`}
+          className="fixed-sidebar bg-white border-r border-border"
+          style={{
+            transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`
+          }}
         >
           <div className="p-4">
             <h3 className="font-newspaper font-semibold text-lg mb-4" data-testid="heading-sections">Sections</h3>
@@ -265,11 +257,7 @@ export default function HomePage() {
         </aside>
 
         {/* Zoomable Content Area */}
-        <main 
-          className={`flex-1 transition-all duration-300 ease-in-out ${
-            isNavigationHidden ? 'ml-0' : 'ml-48'
-          }`}
-        >
+        <main className="ml-48 flex-1">
           
           <NewspaperGrid 
             articles={filteredArticles}
