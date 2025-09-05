@@ -78,11 +78,8 @@ export default function HomePage() {
   const handleScroll = (scrollX: number, scrollY: number) => {
     setScrollPosition({ x: scrollX, y: scrollY });
     
-    // Calculate cumulative scroll distance - only increase, never decrease
-    setCumulativeScroll(prev => ({
-      x: Math.max(prev.x, scrollX),
-      y: Math.max(prev.y, scrollY)
-    }));
+    // Use direct scroll position for smooth navigation movement
+    setCumulativeScroll({ x: scrollX, y: scrollY });
   };
 
   if (isLoading) {
