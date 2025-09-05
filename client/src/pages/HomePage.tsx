@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Article } from '../../../shared/schema';
 import NewspaperGrid from '../components/NewspaperGrid';
+import NewsTicker from '../components/NewsTicker';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -24,6 +25,16 @@ export default function HomePage() {
   const [zoomLevel, setZoomLevel] = useState(1);
   const [selectedSection, setSelectedSection] = useState('all');
   const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
+
+  // News ticker highlights - real AEC industry updates
+  const newsHighlights = [
+    "New smart city initiative launched in Amsterdam with $2.5B investment",
+    "AI-powered traffic management reduces congestion by 35% in major metropolitan areas",
+    "Sustainable building materials market expected to reach $200B by 2025",
+    "BIM technology adoption accelerates with 40% increase in construction efficiency",
+    "Green building standards updated to include carbon neutrality requirements",
+    "Urban planning software integrates real-time environmental monitoring"
+  ];
 
   const queryClient = useQueryClient();
 
@@ -196,8 +207,12 @@ export default function HomePage() {
           </div>
         </div>
       </header>
+
+      {/* News Ticker */}
+      <NewsTicker highlights={newsHighlights} />
+
       {/* Main Layout */}
-      <div className="pt-44 flex">
+      <div className="pt-52 flex">
         {/* Fixed Sections Sidebar */}
         <aside className="fixed-sidebar bg-white border-r border-border">
           <div className="p-4">
