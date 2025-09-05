@@ -102,8 +102,8 @@
   right: 0;
   bottom: 0;
   background-image: 
-    radial-gradient(circle, rgba(0,0,0,0.15) 1px, transparent 1px);
-  background-size: 6px 6px;
+    radial-gradient(circle, rgba(0,0,0,0.3) 0.8px, transparent 1px);
+  background-size: 4px 4px;
   background-position: 0 0;
   pointer-events: none;
   mix-blend-mode: multiply;
