@@ -6,12 +6,14 @@ interface NewspaperGridProps {
   articles: Article[];
   zoomLevel: number;
   onZoomChange: (zoom: number) => void;
+  onScroll?: (scrollX: number, scrollY: number) => void;
 }
 
 export default function NewspaperGrid({ 
   articles, 
   zoomLevel, 
-  onZoomChange 
+  onZoomChange,
+  onScroll 
 }: NewspaperGridProps) {
   // Removed dragging state - using native scroll
   const containerRef = useRef<HTMLDivElement>(null);
@@ -82,6 +84,21 @@ export default function NewspaperGrid({
   const handleTouchEnd = () => {
     setTouchStartPos(null);
   };
+
+  // Track scroll position for auto-hide navigation
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !onScroll) return;
+
+    const handleScrollEvent = () => {
+      const scrollX = container.scrollLeft;
+      const scrollY = container.scrollTop;
+      onScroll(scrollX, scrollY);
+    };
+
+    container.addEventListener('scroll', handleScrollEvent, { passive: true });
+    return () => container.removeEventListener('scroll', handleScrollEvent);
+  }, [onScroll]);
 
   // Removed mouse event listeners - using native scroll
 
