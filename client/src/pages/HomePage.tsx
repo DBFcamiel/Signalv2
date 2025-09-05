@@ -96,7 +96,7 @@ export default function HomePage() {
       <nav 
         className="fixed top-0 left-0 right-0 bg-white border-b border-border z-50 h-12"
         style={{
-          transform: `translate(-${cumulativeScroll.x}px, -${cumulativeScroll.y}px)`,
+          transform: `translate(0px, -${cumulativeScroll.y}px)`,
           willChange: 'transform'
         }}
       >
@@ -120,7 +120,7 @@ export default function HomePage() {
       <header 
         className="fixed top-12 left-0 right-0 bg-black text-white z-40 h-32"
         style={{
-          transform: `translate(-${cumulativeScroll.x}px, -${cumulativeScroll.y}px)`,
+          transform: `translate(0px, -${cumulativeScroll.y}px)`,
           willChange: 'transform'
         }}
       >
@@ -235,7 +235,7 @@ export default function HomePage() {
       {/* News Ticker - moves with navigation */}
       <div 
         style={{
-          transform: `translate(-${cumulativeScroll.x}px, -${cumulativeScroll.y}px)`,
+          transform: `translate(0px, -${cumulativeScroll.y}px)`,
           willChange: 'transform'
         }}
       >
@@ -245,7 +245,7 @@ export default function HomePage() {
       <aside 
         className="fixed-sidebar bg-white border-r border-border"
         style={{
-          transform: `translate(-${cumulativeScroll.x}px, -${cumulativeScroll.y}px)`,
+          transform: `translate(-${cumulativeScroll.x}px, 0px)`,
           willChange: 'transform'
         }}
       >
