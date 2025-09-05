@@ -208,7 +208,7 @@
   animation: scroll 60s linear infinite;
 }
 
-/* Dot matrix banner 3-second scrolling */
+/* Dot matrix banner 6-second scrolling (0.5 speed) */
 @keyframes dotMatrixScroll {
   0% {
     transform: translateX(100vw);
