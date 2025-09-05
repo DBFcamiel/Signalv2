@@ -74,7 +74,6 @@ export default function HomePage() {
 
   // Handle scroll position to move navigation
   const handleScroll = (scrollX: number, scrollY: number) => {
-    console.log('Scroll event:', { x: scrollX, y: scrollY });
     setScrollPosition({ x: scrollX, y: scrollY });
   };
 

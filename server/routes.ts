@@ -7,6 +7,21 @@ import multer from "multer";
 import csv from "csv-parser";
 import { Readable } from "stream";
 
+// Generate placeholder image URLs based on category and title
+function generatePlaceholderImageUrl(category: string, title: string): string {
+  const categoryImages = {
+    technology: 'https://picsum.photos/400/300?random=tech',
+    research: 'https://picsum.photos/400/300?random=science',
+    urban: 'https://picsum.photos/400/300?random=city',
+    'latest-ai': 'https://picsum.photos/400/300?random=ai',
+    other: 'https://picsum.photos/400/300?random=architecture'
+  };
+  
+  const seed = title.length + category.length;
+  return categoryImages[category.toLowerCase() as keyof typeof categoryImages] || 
+         `https://picsum.photos/400/300?random=${seed}`;
+}
+
 // Configure multer for file uploads
 const upload = multer({ 
   storage: multer.memoryStorage(),
@@ -177,17 +192,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .pipe(csv())
         .on('data', (data) => {
           try {
+            
             const article = {
               title: data.title || 'Untitled Article',
               excerpt: data.excerpt || 'No excerpt available',
               content: data.content || 'No content available',
               category: data.category || 'technology',
               importance: parseInt(data.importance) || 1,
-              imageUrl: data.imageUrl || null,
+              imageUrl: (data.imageUrl && data.imageUrl !== '(no public image available)') 
+                ? data.imageUrl 
+                : (data.image_url && data.image_url !== '(no public image available)')
+                ? data.image_url 
+                : generatePlaceholderImageUrl(data.category || 'technology', data.title || 'Article'),
               author: data.author || 'Unknown Author',
               columnPosition: parseInt(data.columnPosition) || null,
               rowPosition: parseInt(data.rowPosition) || null,
             };
+            
             
             // Validate the article data
             insertArticleSchema.parse(article);
