@@ -26,6 +26,7 @@ export default function HomePage() {
   const [selectedSection, setSelectedSection] = useState('all');
   const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
   const [scrollPosition, setScrollPosition] = useState({ x: 0, y: 0 });
+  const [cumulativeScroll, setCumulativeScroll] = useState({ x: 0, y: 0 });
 
   // News ticker highlights - real AEC industry updates
   const newsHighlights = [
@@ -76,6 +77,12 @@ export default function HomePage() {
   // Handle scroll position to move navigation
   const handleScroll = (scrollX: number, scrollY: number) => {
     setScrollPosition({ x: scrollX, y: scrollY });
+    
+    // Calculate cumulative scroll distance - only increase, never decrease
+    setCumulativeScroll(prev => ({
+      x: Math.max(prev.x, scrollX),
+      y: Math.max(prev.y, scrollY)
+    }));
   };
 
   if (isLoading) {
@@ -92,7 +99,7 @@ export default function HomePage() {
       <nav 
         className="fixed top-0 left-0 right-0 bg-white border-b border-border z-50 h-12"
         style={{
-          transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`,
+          transform: `translate(-${cumulativeScroll.x}px, -${cumulativeScroll.y}px)`,
           willChange: 'transform'
         }}
       >
@@ -116,7 +123,7 @@ export default function HomePage() {
       <header 
         className="fixed top-12 left-0 right-0 bg-black text-white z-40 h-32"
         style={{
-          transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`,
+          transform: `translate(-${cumulativeScroll.x}px, -${cumulativeScroll.y}px)`,
           willChange: 'transform'
         }}
       >
@@ -231,7 +238,7 @@ export default function HomePage() {
       {/* News Ticker - moves with navigation */}
       <div 
         style={{
-          transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`,
+          transform: `translate(-${cumulativeScroll.x}px, -${cumulativeScroll.y}px)`,
           willChange: 'transform'
         }}
       >
@@ -243,7 +250,7 @@ export default function HomePage() {
         <aside 
           className="fixed-sidebar bg-white border-r border-border"
           style={{
-            transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`,
+            transform: `translate(-${cumulativeScroll.x}px, -${cumulativeScroll.y}px)`,
             willChange: 'transform'
           }}
         >
