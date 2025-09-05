@@ -272,12 +272,16 @@ export default function HomePage() {
       <div 
         className="transition-all duration-300 ease-out"
         style={{
-          paddingTop: `${208 - scrollPosition.y}px`,
-          paddingLeft: `${192 - scrollPosition.x}px`
+          paddingTop: `${208 - scrollPosition.y}px`
         }}
       >
         {/* Zoomable Content Area */}
-        <main className="flex-1">
+        <main 
+          className="flex-1"
+          style={{
+            transform: `translateX(${192 - scrollPosition.x}px)`
+          }}
+        >
           
           <NewspaperGrid 
             articles={filteredArticles}
