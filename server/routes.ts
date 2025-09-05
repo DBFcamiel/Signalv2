@@ -6,6 +6,14 @@ import { z } from "zod";
 import multer from "multer";
 import csv from "csv-parser";
 import { Readable } from "stream";
+import fs from 'fs';
+import path from 'path';
+
+// Ensure uploads directory exists
+const uploadsDir = path.join(process.cwd(), 'uploads', 'csv');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
 
 // Generate placeholder image URLs based on category and title
 function generatePlaceholderImageUrl(category: string, title: string): string {
@@ -182,6 +190,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'No CSV file uploaded' });
       }
 
+      // Save the uploaded CSV file with timestamp
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const filename = `articles_import_${timestamp}.csv`;
+      const filepath = path.join(uploadsDir, filename);
+      
+      fs.writeFileSync(filepath, req.file.buffer);
+      console.log(`CSV file saved: ${filepath}`);
+
       const csvData = req.file.buffer.toString('utf-8');
       const articles: any[] = [];
       
@@ -221,8 +237,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           try {
             const importedArticles = await storage.importArticlesFromCSV(articles);
             res.json({ 
-              message: `Successfully imported ${importedArticles.length} articles`,
-              articles: importedArticles 
+              message: `Successfully imported ${importedArticles.length} articles from ${filename}`,
+              articles: importedArticles,
+              savedFile: filename
             });
           } catch (error) {
             console.error('Error importing articles:', error);
@@ -237,6 +254,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error processing CSV upload:', error);
       res.status(500).json({ message: 'Failed to process CSV file' });
+    }
+  });
+
+  // List saved CSV files
+  app.get('/api/saved-csvs', async (req, res) => {
+    try {
+      const files = fs.readdirSync(uploadsDir)
+        .filter(file => file.endsWith('.csv'))
+        .map(file => {
+          const filepath = path.join(uploadsDir, file);
+          const stats = fs.statSync(filepath);
+          return {
+            filename: file,
+            uploadDate: stats.birthtime,
+            size: stats.size
+          };
+        })
+        .sort((a, b) => new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime());
+        
+      res.json({ files });
+    } catch (error) {
+      console.error('Error listing CSV files:', error);
+      res.status(500).json({ message: 'Failed to list saved CSV files' });
     }
   });
 

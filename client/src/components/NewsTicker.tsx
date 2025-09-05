@@ -220,11 +220,12 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
                   {row.map((dot, colIndex) => (
                     <div
                       key={colIndex}
-                      className={`${dot ? 'bg-white' : 'bg-transparent'}`}
+                      className={`${dot ? 'bg-white' : 'bg-transparent'} rounded-full`}
                       style={{
                         marginRight: '0.44px',
                         width: '1.75px',
                         height: '1.75px',
+                        borderRadius: '50%',
                         boxShadow: dot ? '0 0 0.9px white' : 'none'
                       }}
                     />
