@@ -105,35 +105,6 @@ export default function HomePage() {
             </h1>
           </div>
           
-          {/* Center - Zoom Controls */}
-          <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center">
-            <button
-              onClick={() => setZoomLevel(Math.max(zoomLevel / 1.2, 0.1))}
-              className="p-2 hover:bg-pink-600 hover:bg-opacity-20 rounded-l text-pink-500 hover:text-pink-400"
-              data-testid="button-zoom-out"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2"/>
-                <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2"/>
-                <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2"/>
-              </svg>
-            </button>
-            <span className="px-1 py-2 text-sm font-body text-white" data-testid="text-zoom-level">
-              {Math.round(zoomLevel * 100)}%
-            </span>
-            <button
-              onClick={() => setZoomLevel(Math.min(zoomLevel * 1.2, 3))}
-              className="p-2 hover:bg-pink-600 hover:bg-opacity-20 rounded-r text-pink-500 hover:text-pink-400"
-              data-testid="button-zoom-in"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2"/>
-                <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2"/>
-                <line x1="11" y1="8" x2="11" y2="14" stroke="currentColor" strokeWidth="2"/>
-                <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2"/>
-              </svg>
-            </button>
-          </div>
           
           {/* Right Side - Platform Info */}
           <div className="ml-auto text-right">
@@ -147,6 +118,35 @@ export default function HomePage() {
               Friday, August 29, 2025 | Issue No. 247
             </p>
             <div className="flex justify-end items-center mt-1 space-x-2">
+              {/* Zoom Controls */}
+              <div className="flex items-center">
+                <button
+                  onClick={() => setZoomLevel(Math.max(zoomLevel / 1.2, 0.1))}
+                  className="p-2 hover:bg-pink-600 hover:bg-opacity-20 rounded-l text-pink-500 hover:text-pink-400"
+                  data-testid="button-zoom-out"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2"/>
+                    <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2"/>
+                    <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2"/>
+                  </svg>
+                </button>
+                <span className="px-1 py-2 text-sm font-body text-white" data-testid="text-zoom-level">
+                  {Math.round(zoomLevel * 100)}%
+                </span>
+                <button
+                  onClick={() => setZoomLevel(Math.min(zoomLevel * 1.2, 3))}
+                  className="p-2 hover:bg-pink-600 hover:bg-opacity-20 rounded-r text-pink-500 hover:text-pink-400"
+                  data-testid="button-zoom-in"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2"/>
+                    <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2"/>
+                    <line x1="11" y1="8" x2="11" y2="14" stroke="currentColor" strokeWidth="2"/>
+                    <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2"/>
+                  </svg>
+                </button>
+              </div>
               <a href="/admin/login" className="text-white text-xs hover:text-gray-300" data-testid="link-editor-login">
                 Editor Login
               </a>
