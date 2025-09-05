@@ -63,6 +63,11 @@ export default function HomePage() {
 
   const allArticles = articles;
 
+  // Get unique categories from articles, preserving all past sections
+  const uniqueCategories = [...new Set(allArticles.map(article => article.category))]
+    .filter(category => category && category.trim() !== '') // Filter out empty categories
+    .sort();
+
   const filteredArticles = selectedSection === 'all' 
     ? allArticles 
     : allArticles.filter(article => article.category === selectedSection);
@@ -221,48 +226,16 @@ export default function HomePage() {
               >
                 All Stories
               </div>
-              <div 
-                className={`section-filter font-body ${selectedSection === 'technology' ? 'active' : ''}`}
-                onClick={() => setSelectedSection('technology')}
-                data-testid="filter-technology"
-              >
-                Technology
-              </div>
-              <div 
-                className={`section-filter font-body ${selectedSection === 'urban' ? 'active' : ''}`}
-                onClick={() => setSelectedSection('urban')}
-                data-testid="filter-urban"
-              >
-                Urban
-              </div>
-              <div 
-                className={`section-filter font-body ${selectedSection === 'research' ? 'active' : ''}`}
-                onClick={() => setSelectedSection('research')}
-                data-testid="filter-research"
-              >
-                Research
-              </div>
-              <div 
-                className={`section-filter font-body ${selectedSection === 'latest-ai' ? 'active' : ''}`}
-                onClick={() => setSelectedSection('latest-ai')}
-                data-testid="filter-ai"
-              >
-                Latest AI
-              </div>
-              <div 
-                className={`section-filter font-body ${selectedSection === 'memes' ? 'active' : ''}`}
-                onClick={() => setSelectedSection('memes')}
-                data-testid="filter-memes"
-              >
-                Memes
-              </div>
-              <div 
-                className={`section-filter font-body ${selectedSection === 'dbf' ? 'active' : ''}`}
-                onClick={() => setSelectedSection('dbf')}
-                data-testid="filter-dbf"
-              >
-                From DBF
-              </div>
+              {uniqueCategories.map((category) => (
+                <div 
+                  key={category}
+                  className={`section-filter font-body ${selectedSection === category ? 'active' : ''}`}
+                  onClick={() => setSelectedSection(category)}
+                  data-testid={`filter-${category.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  {category.charAt(0).toUpperCase() + category.slice(1)}
+                </div>
+              ))}
             </div>
           </div>
         </aside>
