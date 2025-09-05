@@ -61,40 +61,70 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
     rowPosition: null,
   };
 
-  const getColumnSpan = (importance: number) => {
-    switch (importance) {
-      case 4: return 'article-span-4';
-      case 3: return 'article-span-3';
-      case 2: return 'article-span-2';
-      default: return 'article-span-1';
-    }
+  // Calculate content-based sizing
+  const getContentBasedSize = (article: typeof displayArticle) => {
+    const titleLength = article.title?.length || 0;
+    const excerptLength = article.excerpt?.length || 0;
+    const totalContentLength = titleLength + excerptLength;
+    
+    // Content thresholds for sizing including half-column support
+    if (totalContentLength > 250) return 4;   // 2x2 - Large feature articles
+    if (totalContentLength > 180) return 3.5; // 2x1.5 - Medium-large 
+    if (totalContentLength > 120) return 3;   // 2x1 - Medium articles
+    if (totalContentLength > 80) return 2.5;  // 1.5x1 - Medium-small
+    if (totalContentLength > 40) return 2;    // 1x2 - Small but tall
+    if (totalContentLength > 20) return 1.5;  // 1x1.5 - Small-medium
+    return 1; // 1x1 - Smallest articles
   };
 
-  const getImageHeight = (importance: number) => {
-    switch (importance) {
-      case 4: return 'h-64';
-      case 3: return 'h-40';
-      case 2: return 'h-32';
-      default: return 'h-24';
-    }
+  // Use content-based sizing combined with importance (take the higher value)
+  const effectiveSize = Math.max(
+    displayArticle.importance, 
+    getContentBasedSize(displayArticle)
+  );
+
+  const getColumnSpan = (size: number) => {
+    if (size >= 4) return 'col-span-2 row-span-2';     // 2x2 - Large feature
+    if (size >= 3.5) return 'col-span-2 row-span-1';   // 2x1 - Wide medium
+    if (size >= 3) return 'col-span-2 row-span-1';     // 2x1 - Medium-large
+    if (size >= 2.5) return 'col-span-1 row-span-2';   // 1x2 - Tall medium
+    if (size >= 2) return 'col-span-1 row-span-2';     // 1x2 - Tall
+    if (size >= 1.5) return 'col-span-1 row-span-1';   // 1x1 - Small-medium
+    return 'col-span-1 row-span-1';                    // 1x1 - Small
   };
 
-  const getTitleSize = (importance: number) => {
-    switch (importance) {
-      case 4: return 'text-2xl';
-      case 3: return 'text-xl';
-      case 2: return 'text-lg';
-      default: return 'text-sm';
-    }
+  const getImageHeight = (size: number) => {
+    if (size >= 4) return 'h-48';      // Large feature images
+    if (size >= 3.5) return 'h-36';    // Medium-large images  
+    if (size >= 3) return 'h-32';      // Medium images
+    if (size >= 2.5) return 'h-40';    // Tall medium images
+    if (size >= 2) return 'h-32';      // Standard tall images
+    if (size >= 1.5) return 'h-24';    // Small-medium images
+    return 'h-20';                     // Small images
   };
 
-  const getPadding = (importance: number) => {
-    switch (importance) {
-      case 4: return 'p-4';
-      case 3: return 'p-4';
-      case 2: return 'p-3';
-      default: return 'p-2';
-    }
+  const getTitleSize = (size: number) => {
+    if (size >= 4) return 'text-xl';      // Large headlines
+    if (size >= 3) return 'text-lg';      // Medium headlines
+    if (size >= 2) return 'text-base';    // Standard headlines
+    if (size >= 1.5) return 'text-sm';    // Small headlines
+    return 'text-xs';                     // Tiny headlines
+  };
+
+  const getPadding = (size: number) => {
+    if (size >= 4) return 'p-4';      // Generous padding for large articles
+    if (size >= 3) return 'p-3';      // Medium padding
+    if (size >= 2) return 'p-3';      // Standard padding
+    if (size >= 1.5) return 'p-2';    // Compact padding
+    return 'p-2';                     // Minimal padding
+  };
+
+  const getTextSize = (size: number) => {
+    if (size >= 4) return 'text-sm leading-relaxed';      // Large body text
+    if (size >= 3) return 'text-sm leading-normal';       // Medium body text
+    if (size >= 2) return 'text-xs leading-normal';       // Standard body text
+    if (size >= 1.5) return 'text-xs leading-tight';      // Compact body text
+    return 'text-xs leading-tight';                       // Minimal body text
   };
 
   const getCategoryColor = (category: string) => {
@@ -123,41 +153,46 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
 
   return (
     <article 
-      className={`bg-white border border-gray-300 ${getColumnSpan(displayArticle.importance)} hover:shadow-sm transition-shadow`}
+      className={`bg-white border border-gray-300 ${getColumnSpan(effectiveSize)} hover:shadow-sm transition-shadow`}
       data-testid={`article-card-${displayArticle.id}`}
+      style={{ minHeight: 'fit-content' }}
     >
       {/* Image or halftone placeholder */}
       {displayArticle.imageUrl ? (
-        <img 
-          src={displayArticle.imageUrl}
-          alt={displayArticle.title}
-          className={`w-full ${getImageHeight(displayArticle.importance)} object-cover`}
-          data-testid={`image-${displayArticle.id}`}
+        <div className="dot-matrix-overlay">
+          <img 
+            src={displayArticle.imageUrl}
+            alt={displayArticle.title}
+            className={`w-full ${getImageHeight(effectiveSize)} object-cover`}
+            data-testid={`image-${displayArticle.id}`}
           onError={(e) => {
             // Hide the failed image and show halftone instead
             (e.target as HTMLImageElement).style.display = 'none';
             const parent = (e.target as HTMLImageElement).parentElement;
             if (parent) {
               const fallback = document.createElement('div');
-              fallback.className = `halftone-effect halftone-strong w-full ${getImageHeight(displayArticle.importance)}`;
+              fallback.className = `halftone-effect halftone-strong w-full ${getImageHeight(effectiveSize)}`;
               fallback.style.backgroundSize = `${Math.max(3, 5/zoomLevel)}px ${Math.max(3, 5/zoomLevel)}px`;
               parent.appendChild(fallback);
             }
           }}
-        />
+          />
+        </div>
       ) : (
-        <div 
-          className={`halftone-effect halftone-strong w-full ${getImageHeight(displayArticle.importance)}`}
-          style={{
-            backgroundSize: `${Math.max(3, 5/zoomLevel)}px ${Math.max(3, 5/zoomLevel)}px`
-          }}
-        ></div>
+        <div className="dot-matrix-overlay">
+          <div 
+            className={`halftone-effect halftone-strong w-full ${getImageHeight(effectiveSize)}`}
+            style={{
+              backgroundSize: `${Math.max(3, 5/zoomLevel)}px ${Math.max(3, 5/zoomLevel)}px`
+            }}
+          ></div>
+        </div>
       )}
       
       {/* Article content */}
-      <div className={getPadding(displayArticle.importance)}>
+      <div className={getPadding(effectiveSize)}>
         <h2 
-          className={`font-newspaper font-bold ${getTitleSize(displayArticle.importance)} mb-2 leading-tight`}
+          className={`font-newspaper font-bold ${getTitleSize(effectiveSize)} mb-2 leading-tight`}
           style={{ fontSize: `${Math.max(10, 12/zoomLevel)}px` }}
           data-testid={`text-title-${displayArticle.id}`}
         >
@@ -165,7 +200,7 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
         </h2>
         
         <p 
-          className="font-body text-gray-600 mb-3 leading-tight"
+          className={`font-body text-gray-600 mb-3 ${getTextSize(effectiveSize)}`}
           style={{ fontSize: `${Math.max(8, 10/zoomLevel)}px` }}
           data-testid={`text-excerpt-${displayArticle.id}`}
         >

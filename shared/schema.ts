@@ -23,6 +23,8 @@ export const articles = pgTable("articles", {
   downvotes: integer("downvotes").notNull().default(0),
   columnPosition: integer("column_position"),
   rowPosition: integer("row_position"),
+  priority: integer("priority").notNull().default(100), // Higher = more prominent, decreases with CSV uploads
+  batchId: varchar("batch_id").notNull(), // Track which CSV upload batch this belongs to
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -35,6 +37,8 @@ export const insertArticleSchema = createInsertSchema(articles).omit({
   publishedAt: true,
   upvotes: true,
   downvotes: true,
+  priority: true,
+  batchId: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

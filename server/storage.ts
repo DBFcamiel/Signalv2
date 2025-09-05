@@ -43,16 +43,25 @@ export class MemStorage implements IStorage {
   }
 
   async getAllArticles(): Promise<Article[]> {
-    return Array.from(this.articles.values()).sort(
-      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-    );
+    return Array.from(this.articles.values()).sort((a, b) => {
+      // Sort by priority first (higher = more prominent)
+      if (b.priority !== a.priority) {
+        return b.priority - a.priority;
+      }
+      // Then by importance
+      if (b.importance !== a.importance) {
+        return b.importance - a.importance;
+      }
+      // Finally by publish date (newer first)
+      return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+    });
   }
 
   async getArticle(id: string): Promise<Article | undefined> {
     return this.articles.get(id);
   }
 
-  async createArticle(article: InsertArticle): Promise<Article> {
+  async createArticle(article: InsertArticle, batchId?: string, priority?: number): Promise<Article> {
     const id = randomUUID();
     const fullArticle: Article = {
       ...article,
@@ -64,6 +73,8 @@ export class MemStorage implements IStorage {
       publishedAt: new Date(),
       upvotes: 0,
       downvotes: 0,
+      priority: priority ?? 100,
+      batchId: batchId ?? randomUUID(),
     };
     this.articles.set(id, fullArticle);
     return fullArticle;
@@ -96,8 +107,26 @@ export class MemStorage implements IStorage {
   async importArticlesFromCSV(articles: InsertArticle[]): Promise<Article[]> {
     const importedArticles: Article[] = [];
     
-    for (const article of articles) {
-      const imported = await this.createArticle(article);
+    // Lower priority of existing articles by 10 points
+    const existingArticles = Array.from(this.articles.entries());
+    for (const [id, existingArticle] of existingArticles) {
+      const newPriority = Math.max(10, existingArticle.priority - 10);
+      this.articles.set(id, { ...existingArticle, priority: newPriority });
+    }
+    
+    // Import new articles with high priority (100)
+    const batchId = randomUUID();
+    const currentTime = Date.now();
+    
+    for (let index = 0; index < articles.length; index++) {
+      const article = articles[index];
+      // Slight priority variation based on importance and position in CSV
+      const basePriority = 100;
+      const importancePriority = (article.importance ?? 1) * 5;
+      const positionPriority = Math.max(0, 10 - (index * 0.1)); // Earlier articles get slight boost
+      const finalPriority = Math.round(basePriority + importancePriority + positionPriority);
+      
+      const imported = await this.createArticle(article, batchId, finalPriority);
       importedArticles.push(imported);
     }
     

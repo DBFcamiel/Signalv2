@@ -24,6 +24,7 @@ type FollowFormData = z.infer<typeof followSchema>;
 export default function HomePage() {
   const [zoomLevel, setZoomLevel] = useState(1);
   const [selectedSection, setSelectedSection] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
   const [scrollPosition, setScrollPosition] = useState({ x: 0, y: 0 });
 
@@ -68,9 +69,20 @@ export default function HomePage() {
     .filter(category => category && category.trim() !== '') // Filter out empty categories
     .sort();
 
-  const filteredArticles = selectedSection === 'all' 
-    ? articles 
-    : articles.filter(article => article.category === selectedSection);
+  // Filter articles by section and search query
+  const filteredArticles = articles.filter(article => {
+    // Filter by section
+    const matchesSection = selectedSection === 'all' || article.category === selectedSection;
+    
+    // Filter by search query
+    const matchesSearch = searchQuery === '' || 
+      article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      article.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      article.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      article.author.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    return matchesSection && matchesSearch;
+  });
 
   // Handle scroll position to move navigation
   const handleScroll = (scrollX: number, scrollY: number) => {
@@ -264,6 +276,24 @@ export default function HomePage() {
                 {category.charAt(0).toUpperCase() + category.slice(1)}
               </div>
             ))}
+          </div>
+          
+          {/* Search Bar */}
+          <div className="mt-6 pt-4 border-t border-gray-200">
+            <h4 className="font-newspaper font-semibold text-sm mb-3 text-gray-700">Search Articles</h4>
+            <Input
+              type="text"
+              placeholder="Search titles, content, authors..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="text-sm"
+              data-testid="input-search-articles"
+            />
+            {searchQuery && (
+              <p className="text-xs text-gray-500 mt-2">
+                {filteredArticles.length} article{filteredArticles.length !== 1 ? 's' : ''} found
+              </p>
+            )}
           </div>
         </div>
       </aside>

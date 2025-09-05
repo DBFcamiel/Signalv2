@@ -105,7 +105,7 @@ export default function NewspaperGrid({
     >
       <div 
         ref={gridRef}
-        className="newspaper-grid"
+        className="grid grid-cols-25 auto-rows-fr gap-4"
         style={{
           '--grid-columns': gridProps.columns,
           '--grid-gap': `${gridProps.gap}px`
