@@ -84,13 +84,13 @@ export default function ArticleCard({ article, index, zoomLevel }: ArticleCardPr
   );
 
   const getColumnSpan = (size: number) => {
-    if (size >= 4) return 'col-span-2 row-span-2';     // 2x2 - Large feature
-    if (size >= 3.5) return 'col-span-2 row-span-1';   // 2x1 - Wide medium
-    if (size >= 3) return 'col-span-2 row-span-1';     // 2x1 - Medium-large
-    if (size >= 2.5) return 'col-span-1 row-span-2';   // 1x2 - Tall medium
-    if (size >= 2) return 'col-span-1 row-span-2';     // 1x2 - Tall
-    if (size >= 1.5) return 'col-span-1 row-span-1';   // 1x1 - Small-medium
-    return 'col-span-1 row-span-1';                    // 1x1 - Small
+    if (size >= 4) return 'article-span-4';     // 2x2 - Large feature
+    if (size >= 3.5) return 'article-span-3';   // Wide medium
+    if (size >= 3) return 'article-span-3';     // Medium-large
+    if (size >= 2.5) return 'article-span-2';   // Medium
+    if (size >= 2) return 'article-span-2';     // Small-medium
+    if (size >= 1.5) return 'article-span-1';   // Small
+    return 'article-span-1';                    // Smallest
   };
 
   const getImageHeight = (size: number) => {
