@@ -26,7 +26,6 @@ export default function HomePage() {
   const [selectedSection, setSelectedSection] = useState('all');
   const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
   const [scrollPosition, setScrollPosition] = useState({ x: 0, y: 0 });
-  const [cumulativeScroll, setCumulativeScroll] = useState({ x: 0, y: 0 });
 
   // News ticker highlights - real AEC industry updates
   const newsHighlights = [
@@ -63,23 +62,19 @@ export default function HomePage() {
     },
   });
 
-  const allArticles = articles;
 
   // Get unique categories from articles, preserving all past sections
-  const uniqueCategories = Array.from(new Set(allArticles.map(article => article.category)))
+  const uniqueCategories = Array.from(new Set(articles.map(article => article.category)))
     .filter(category => category && category.trim() !== '') // Filter out empty categories
     .sort();
 
   const filteredArticles = selectedSection === 'all' 
-    ? allArticles 
-    : allArticles.filter(article => article.category === selectedSection);
+    ? articles 
+    : articles.filter(article => article.category === selectedSection);
 
   // Handle scroll position to move navigation
   const handleScroll = (scrollX: number, scrollY: number) => {
     setScrollPosition({ x: scrollX, y: scrollY });
-    
-    // Use direct scroll position for smooth navigation movement
-    setCumulativeScroll({ x: scrollX, y: scrollY });
   };
 
   if (isLoading) {
@@ -96,7 +91,7 @@ export default function HomePage() {
       <nav 
         className="fixed top-0 left-0 right-0 bg-white border-b border-border z-50 h-12"
         style={{
-          transform: `translate(0px, -${cumulativeScroll.y}px)`,
+          transform: `translate(0px, -${scrollPosition.y}px)`,
           willChange: 'transform'
         }}
       >
@@ -120,7 +115,7 @@ export default function HomePage() {
       <header 
         className="fixed top-12 left-0 right-0 bg-black text-white z-40 h-32"
         style={{
-          transform: `translate(0px, -${cumulativeScroll.y}px)`,
+          transform: `translate(0px, -${scrollPosition.y}px)`,
           willChange: 'transform'
         }}
       >
@@ -235,7 +230,7 @@ export default function HomePage() {
       {/* News Ticker - moves with navigation */}
       <div 
         style={{
-          transform: `translate(0px, -${cumulativeScroll.y}px)`,
+          transform: `translate(0px, -${scrollPosition.y}px)`,
           willChange: 'transform'
         }}
       >
@@ -245,7 +240,7 @@ export default function HomePage() {
       <aside 
         className="fixed-sidebar bg-white border-r border-border"
         style={{
-          transform: `translate(-${cumulativeScroll.x}px, 0px)`,
+          transform: `translate(-${scrollPosition.x}px, 0px)`,
           willChange: 'transform'
         }}
       >
@@ -277,8 +272,8 @@ export default function HomePage() {
       <div 
         className="transition-all duration-300 ease-out"
         style={{
-          paddingTop: `${208 - cumulativeScroll.y}px`,
-          paddingLeft: `${192 - cumulativeScroll.x}px`
+          paddingTop: `${208 - scrollPosition.y}px`,
+          paddingLeft: `${192 - scrollPosition.x}px`
         }}
       >
         {/* Zoomable Content Area */}
