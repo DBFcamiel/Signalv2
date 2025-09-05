@@ -75,7 +75,6 @@ export default function HomePage() {
 
   // Handle scroll position to move navigation
   const handleScroll = (scrollX: number, scrollY: number) => {
-    console.log('Scroll position:', { x: scrollX, y: scrollY });
     setScrollPosition({ x: scrollX, y: scrollY });
   };
 
@@ -89,11 +88,6 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Debug indicator */}
-      <div className="fixed top-0 right-0 bg-red-500 text-white p-2 z-[100] text-xs">
-        Scroll: {scrollPosition.x}, {scrollPosition.y}
-      </div>
-      
       {/* Fixed DBF Navigation */}
       <nav 
         className="fixed top-0 left-0 right-0 bg-white border-b border-border z-50 h-12"
@@ -234,8 +228,15 @@ export default function HomePage() {
           </div>
         </div>
       </header>
-      {/* News Ticker */}
-      <NewsTicker highlights={newsHighlights} />
+      {/* News Ticker - moves with navigation */}
+      <div 
+        style={{
+          transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`,
+          willChange: 'transform'
+        }}
+      >
+        <NewsTicker highlights={newsHighlights} />
+      </div>
       {/* Main Layout */}
       <div className="pt-52 flex">
         {/* Fixed Sections Sidebar */}
