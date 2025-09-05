@@ -214,17 +214,18 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
           const pattern = dotPatterns[char] || dotPatterns[' '];
           
           return (
-            <div key={charIndex} className="inline-flex flex-col mr-1">
+            <div key={charIndex} className="inline-flex flex-col mr-0.5">
               {pattern.map((row, rowIndex) => (
-                <div key={rowIndex} className="flex mb-0.5">
+                <div key={rowIndex} className="flex mb-0.5" style={{ marginBottom: '0.35px' }}>
                   {row.map((dot, colIndex) => (
                     <div
                       key={colIndex}
-                      className={`mr-0.5 ${dot ? 'bg-white' : 'bg-transparent'}`}
+                      className={`${dot ? 'bg-white' : 'bg-transparent'}`}
                       style={{
-                        width: '2px',
-                        height: '2px',
-                        boxShadow: dot ? '0 0 1px white' : 'none'
+                        marginRight: '0.35px',
+                        width: '1.4px',
+                        height: '1.4px',
+                        boxShadow: dot ? '0 0 0.7px white' : 'none'
                       }}
                     />
                   ))}
@@ -263,7 +264,7 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
   return (
     <div 
       className="fixed top-44 left-0 right-0 bg-black overflow-hidden z-40 relative" 
-      style={{ height: '21px' }}
+      style={{ height: '15px' }}
     >
       <div className="w-full relative overflow-hidden h-full">
         <div 
