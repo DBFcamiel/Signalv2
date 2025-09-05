@@ -92,12 +92,12 @@
 /* Grid system for 25x25 layout */
 .newspaper-grid {
   display: grid;
-  grid-template-columns: repeat(25, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(var(--grid-columns, 25), 1fr);
+  gap: var(--grid-gap, 16px);
   transform-origin: 0 0;
-  transition: transform 0.3s ease;
-  min-width: 6000px;
-  min-height: 6000px;
+  transition: all 0.3s ease;
+  min-width: calc(var(--grid-columns, 25) * 240px);
+  min-height: calc(var(--grid-columns, 25) * 240px);
   padding: 0;
 }
 
