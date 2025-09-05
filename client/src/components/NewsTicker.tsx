@@ -19,8 +19,8 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
       <div 
         className="absolute inset-0 opacity-10"
         style={{
-          backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
-          backgroundSize: '8px 8px'
+          backgroundImage: 'radial-gradient(circle, white 2px, transparent 2px)',
+          backgroundSize: '4px 4px'
         }}
       />
       
