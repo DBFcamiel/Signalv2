@@ -118,7 +118,7 @@ export default function HomePage() {
                 <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2"/>
               </svg>
             </button>
-            <span className="px-3 py-2 text-sm font-body text-white" data-testid="text-zoom-level">
+            <span className="px-1 py-2 text-sm font-body text-white" data-testid="text-zoom-level">
               {Math.round(zoomLevel * 100)}%
             </span>
             <button
@@ -146,7 +146,7 @@ export default function HomePage() {
             <p className="font-body text-xs text-gray-400" data-testid="text-current-date">
               Friday, August 29, 2025 | Issue No. 247
             </p>
-            <div className="flex justify-end items-center mt-1 space-x-4">
+            <div className="flex justify-end items-center mt-1 space-x-2">
               <a href="/admin/login" className="text-white text-xs hover:text-gray-300" data-testid="link-editor-login">
                 Editor Login
               </a>
