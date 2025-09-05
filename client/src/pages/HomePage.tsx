@@ -114,9 +114,7 @@ export default function HomePage() {
             <p className="font-body text-gray-300 text-sm mb-2" data-testid="text-platform-tagline">
               The Leading Publication on Urban Technology
             </p>
-            <p className="font-body text-xs text-gray-400" data-testid="text-current-date">
-              Friday, August 29, 2025 | Issue No. 247
-            </p>
+            <p className="font-body text-xs text-gray-400" data-testid="text-current-date">Friday, August 29, 2025 | Update No. 247</p>
             <div className="flex justify-end items-center mt-1 space-x-2">
               {/* Zoom Controls */}
               <div className="flex items-center">
@@ -207,10 +205,8 @@ export default function HomePage() {
           </div>
         </div>
       </header>
-
       {/* News Ticker */}
       <NewsTicker highlights={newsHighlights} />
-
       {/* Main Layout */}
       <div className="pt-52 flex">
         {/* Fixed Sections Sidebar */}
