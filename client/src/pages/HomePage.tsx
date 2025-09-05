@@ -244,47 +244,49 @@ export default function HomePage() {
       >
         <NewsTicker highlights={newsHighlights} />
       </div>
+      {/* Fixed Sections Sidebar - moves with navigation */}
+      <aside 
+        className="fixed-sidebar bg-white border-r border-border"
+        style={{
+          transform: `translate(-${cumulativeScroll.x}px, -${cumulativeScroll.y}px)`,
+          willChange: 'transform'
+        }}
+      >
+        <div className="p-4">
+          <h3 className="font-newspaper font-semibold text-lg mb-4" data-testid="heading-sections">Sections</h3>
+          <div className="space-y-1">
+            <div 
+              className={`section-filter font-body ${selectedSection === 'all' ? 'active' : ''}`}
+              onClick={() => setSelectedSection('all')}
+              data-testid="filter-all"
+            >
+              All Stories
+            </div>
+            {uniqueCategories.map((category) => (
+              <div 
+                key={category}
+                className={`section-filter font-body ${selectedSection === category ? 'active' : ''}`}
+                onClick={() => setSelectedSection(category)}
+                data-testid={`filter-${category.toLowerCase().replace(/\s+/g, '-')}`}
+              >
+                {category.charAt(0).toUpperCase() + category.slice(1)}
+              </div>
+            ))}
+          </div>
+        </div>
+      </aside>
+
       {/* Main Layout */}
       <div 
-        className="flex transition-all duration-300 ease-out"
+        className="transition-all duration-300 ease-out"
         style={{
           paddingTop: `${208 - cumulativeScroll.y}px`
         }}
       >
-        {/* Fixed Sections Sidebar */}
-        <aside 
-          className="fixed-sidebar bg-white border-r border-border"
-          style={{
-            transform: `translate(-${cumulativeScroll.x}px, -${cumulativeScroll.y}px)`,
-            willChange: 'transform'
-          }}
-        >
-          <div className="p-4">
-            <h3 className="font-newspaper font-semibold text-lg mb-4" data-testid="heading-sections">Sections</h3>
-            <div className="space-y-1">
-              <div 
-                className={`section-filter font-body ${selectedSection === 'all' ? 'active' : ''}`}
-                onClick={() => setSelectedSection('all')}
-                data-testid="filter-all"
-              >
-                All Stories
-              </div>
-              {uniqueCategories.map((category) => (
-                <div 
-                  key={category}
-                  className={`section-filter font-body ${selectedSection === category ? 'active' : ''}`}
-                  onClick={() => setSelectedSection(category)}
-                  data-testid={`filter-${category.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  {category.charAt(0).toUpperCase() + category.slice(1)}
-                </div>
-              ))}
-            </div>
-          </div>
-        </aside>
-
         {/* Zoomable Content Area */}
-        <main className="ml-48 flex-1">
+        <main className="flex-1" style={{
+          marginLeft: `${192 - cumulativeScroll.x}px`
+        }}>
           
           <NewspaperGrid 
             articles={filteredArticles}
