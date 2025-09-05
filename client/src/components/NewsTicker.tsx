@@ -15,18 +15,18 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
 
   return (
     <div className="fixed top-44 left-0 right-0 bg-black text-white h-8 overflow-hidden z-30 border-b border-gray-800 relative">
-      {/* White dots pattern overlay */}
+      {/* Dark dots pattern overlay */}
       <div 
-        className="absolute inset-0 opacity-10"
+        className="absolute inset-0 opacity-20"
         style={{
-          backgroundImage: 'radial-gradient(circle, white 2px, transparent 2px)',
+          backgroundImage: 'radial-gradient(circle, #333 1px, transparent 1px)',
           backgroundSize: '4px 4px'
         }}
       />
       
       <div className="flex items-center h-full relative z-10">
         {/* Banner Label */}
-        <div className="bg-white text-black px-3 py-1 text-xs font-bold uppercase tracking-wide flex-shrink-0 h-full flex items-center font-mono">
+        <div className="bg-black text-white px-3 py-1 text-xs font-bold uppercase tracking-wide flex-shrink-0 h-full flex items-center font-mono border-r border-gray-600">
           FROM PIXEL
         </div>
         
@@ -35,11 +35,19 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
           <div className="absolute whitespace-nowrap animate-scroll">
             {bannerText.map((text, index) => (
               <span key={index} className="inline-block">
-                <span className="text-sm font-mono px-8 tracking-wider" style={{ fontFamily: 'monospace', textShadow: '1px 1px 0px rgba(255,255,255,0.3)' }}>
+                <span 
+                  className="text-sm font-mono px-8 tracking-wider text-white"
+                  style={{ 
+                    fontFamily: 'monospace',
+                    textShadow: '0 0 3px white, 1px 0 0 white, -1px 0 0 white, 0 1px 0 white, 0 -1px 0 white',
+                    fontWeight: 'bold',
+                    filter: 'contrast(2) brightness(1.2)'
+                  }}
+                >
                   {text}
                 </span>
                 {index < bannerText.length - 1 && (
-                  <span className="text-white px-2 font-mono">|</span>
+                  <span className="text-white px-2 font-mono" style={{ textShadow: '0 0 3px white' }}>|</span>
                 )}
               </span>
             ))}
