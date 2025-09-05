@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertArticleSchema } from "@shared/schema";
+import { insertArticleSchema, insertUserSchema } from "@shared/schema";
 import { z } from "zod";
 import multer from "multer";
 import csv from "csv-parser";
@@ -20,6 +20,58 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Authentication routes
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ error: 'Email and password are required' });
+      }
+
+      // For simplicity, treat email as username and do basic validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({ error: 'Invalid email format' });
+      }
+
+      // Check if user exists
+      let user = await storage.getUserByUsername(email);
+      
+      if (!user) {
+        // Create new user for any valid email
+        try {
+          user = await storage.createUser({
+            username: email,
+            password: password // In production, this should be hashed
+          });
+        } catch (error) {
+          console.error('Error creating user:', error);
+          return res.status(500).json({ error: 'Failed to create user account' });
+        }
+      } else {
+        // For existing users, just check if password matches
+        // In production, you'd hash and compare passwords properly
+        if (user.password !== password) {
+          return res.status(401).json({ error: 'Invalid credentials' });
+        }
+      }
+
+      // Simple session simulation (in production, use proper session management)
+      res.json({ 
+        success: true,
+        message: 'Login successful',
+        user: {
+          id: user.id,
+          username: user.username
+        }
+      });
+    } catch (error) {
+      console.error('Error during login:', error);
+      res.status(500).json({ error: 'Login failed' });
+    }
+  });
+
   // Get all articles
   app.get('/api/articles', async (req, res) => {
     try {
