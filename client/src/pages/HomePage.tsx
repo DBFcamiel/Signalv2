@@ -75,6 +75,7 @@ export default function HomePage() {
 
   // Handle scroll position to move navigation
   const handleScroll = (scrollX: number, scrollY: number) => {
+    console.log('Scroll position:', { x: scrollX, y: scrollY });
     setScrollPosition({ x: scrollX, y: scrollY });
   };
 
@@ -88,11 +89,17 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Debug indicator */}
+      <div className="fixed top-0 right-0 bg-red-500 text-white p-2 z-[100] text-xs">
+        Scroll: {scrollPosition.x}, {scrollPosition.y}
+      </div>
+      
       {/* Fixed DBF Navigation */}
       <nav 
         className="fixed top-0 left-0 right-0 bg-white border-b border-border z-50 h-12"
         style={{
-          transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`
+          transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`,
+          willChange: 'transform'
         }}
       >
         <div className="flex items-center justify-between px-6 h-full">
@@ -115,7 +122,8 @@ export default function HomePage() {
       <header 
         className="fixed top-12 left-0 right-0 bg-black text-white z-40 h-32"
         style={{
-          transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`
+          transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`,
+          willChange: 'transform'
         }}
       >
         <div className="px-6 py-4 flex items-center h-full relative">
@@ -234,7 +242,8 @@ export default function HomePage() {
         <aside 
           className="fixed-sidebar bg-white border-r border-border"
           style={{
-            transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`
+            transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`,
+            willChange: 'transform'
           }}
         >
           <div className="p-4">
