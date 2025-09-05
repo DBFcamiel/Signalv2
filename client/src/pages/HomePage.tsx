@@ -89,7 +89,12 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Fixed DBF Navigation */}
-      <nav className="fixed top-0 left-0 right-0 bg-white border-b border-border z-50 h-12">
+      <nav 
+        className="fixed top-0 left-0 right-0 bg-white border-b border-border z-50 h-12"
+        style={{
+          transform: `translate(-${scrollPosition.x}px, -${scrollPosition.y}px)`
+        }}
+      >
         <div className="flex items-center justify-between px-6 h-full">
           <div className="font-newspaper font-bold text-lg" data-testid="logo-dbf">DBF</div>
           <div className="flex items-center space-x-6">
