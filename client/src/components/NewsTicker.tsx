@@ -3,87 +3,157 @@ interface NewsTickerProps {
 }
 
 export default function NewsTicker({ highlights }: NewsTickerProps) {
-  // Create pixel text using CSS
-  const PixelText = ({ text }: { text: string }) => (
-    <span 
-      className="inline-block text-white font-mono text-sm px-4"
-      style={{
-        fontFamily: '"Courier New", monospace',
-        fontWeight: 'bold',
-        letterSpacing: '2px',
-        textShadow: `
-          0 0 0 white,
-          1px 0 0 white, -1px 0 0 white,
-          0 1px 0 white, 0 -1px 0 white,
-          1px 1px 0 white, -1px -1px 0 white,
-          1px -1px 0 white, -1px 1px 0 white,
-          0 0 2px white, 0 0 4px white
-        `,
-        filter: 'contrast(3) brightness(1.5)',
-        fontSize: '12px'
-      }}
-    >
-      {text}
-    </span>
-  );
+  // Dot matrix patterns for characters (5x7 grid)
+  const dotPatterns: { [key: string]: number[][] } = {
+    'F': [
+      [1,1,1,1,1],
+      [1,0,0,0,0],
+      [1,0,0,0,0],
+      [1,1,1,1,0],
+      [1,0,0,0,0],
+      [1,0,0,0,0],
+      [1,0,0,0,0]
+    ],
+    'R': [
+      [1,1,1,1,0],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [1,1,1,1,0],
+      [1,0,1,0,0],
+      [1,0,0,1,0],
+      [1,0,0,0,1]
+    ],
+    'O': [
+      [0,1,1,1,0],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [0,1,1,1,0]
+    ],
+    'M': [
+      [1,0,0,0,1],
+      [1,1,0,1,1],
+      [1,0,1,0,1],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [1,0,0,0,1]
+    ],
+    'P': [
+      [1,1,1,1,0],
+      [1,0,0,0,1],
+      [1,0,0,0,1],
+      [1,1,1,1,0],
+      [1,0,0,0,0],
+      [1,0,0,0,0],
+      [1,0,0,0,0]
+    ],
+    'I': [
+      [0,1,1,1,0],
+      [0,0,1,0,0],
+      [0,0,1,0,0],
+      [0,0,1,0,0],
+      [0,0,1,0,0],
+      [0,0,1,0,0],
+      [0,1,1,1,0]
+    ],
+    'X': [
+      [1,0,0,0,1],
+      [0,1,0,1,0],
+      [0,0,1,0,0],
+      [0,0,1,0,0],
+      [0,0,1,0,0],
+      [0,1,0,1,0],
+      [1,0,0,0,1]
+    ],
+    'E': [
+      [1,1,1,1,1],
+      [1,0,0,0,0],
+      [1,0,0,0,0],
+      [1,1,1,1,0],
+      [1,0,0,0,0],
+      [1,0,0,0,0],
+      [1,1,1,1,1]
+    ],
+    'L': [
+      [1,0,0,0,0],
+      [1,0,0,0,0],
+      [1,0,0,0,0],
+      [1,0,0,0,0],
+      [1,0,0,0,0],
+      [1,0,0,0,0],
+      [1,1,1,1,1]
+    ],
+    ' ': [
+      [0,0,0,0,0],
+      [0,0,0,0,0],
+      [0,0,0,0,0],
+      [0,0,0,0,0],
+      [0,0,0,0,0],
+      [0,0,0,0,0],
+      [0,0,0,0,0]
+    ]
+  };
+
+  const DotMatrixText = ({ text }: { text: string }) => {
+    const chars = text.toUpperCase().split('');
+    
+    return (
+      <div className="inline-flex items-center mx-4">
+        {chars.map((char, charIndex) => {
+          const pattern = dotPatterns[char] || dotPatterns[' '];
+          return (
+            <div key={charIndex} className="inline-grid grid-cols-5 gap-0.5 mx-1">
+              {pattern.flat().map((dot, dotIndex) => (
+                <div
+                  key={dotIndex}
+                  className={`w-1 h-1 rounded-full ${dot ? 'bg-white' : 'bg-transparent'}`}
+                  style={{
+                    boxShadow: dot ? '0 0 2px white, 0 0 4px white' : 'none'
+                  }}
+                />
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   const bannerMessages = [
-    "LOREM IPSUM TECH NEWS",
-    "URBAN SMART CITIES AI",
-    "DIGITAL INNOVATION HUB", 
-    "FUTURE ARCHITECTURE",
-    "SUSTAINABLE TECH WORLD",
-    "PIXEL MATRIX DISPLAY"
+    "FROM PIXEL",
+    "LOREM IPSUM", 
+    "PIXEL TEXT",
+    "MATRIX DISPLAY"
   ];
 
   return (
     <div className="fixed top-44 left-0 right-0 bg-black h-8 overflow-hidden z-30 border-b border-gray-800 relative">
-      {/* Pixel grid background */}
+      {/* Dark grid background */}
       <div 
         className="absolute inset-0"
         style={{
-          backgroundImage: 'radial-gradient(circle, #222 0.5px, transparent 0.5px)',
-          backgroundSize: '3px 3px',
+          backgroundImage: 'radial-gradient(circle, #111 0.5px, transparent 0.5px)',
+          backgroundSize: '4px 4px',
           opacity: 0.3
         }}
       />
       
       <div className="flex items-center h-full relative z-10">
-        {/* FROM PIXEL label using pixels */}
-        <div className="bg-black px-2 h-full flex items-center border-r border-gray-600">
-          <span 
-            className="text-white font-mono text-xs font-bold uppercase"
-            style={{
-              fontFamily: '"Courier New", monospace',
-              letterSpacing: '1px',
-              textShadow: `
-                0 0 0 white,
-                1px 0 0 white, -1px 0 0 white,
-                0 1px 0 white, 0 -1px 0 white,
-                0 0 2px white
-              `,
-              filter: 'contrast(2) brightness(1.3)'
-            }}
-          >
-            FROM PIXEL
-          </span>
-        </div>
-        
-        {/* Scrolling pixel text */}
-        <div className="flex-1 relative overflow-hidden">
+        {/* Scrolling dot matrix text */}
+        <div className="w-full relative overflow-hidden">
           <div className="absolute whitespace-nowrap animate-scroll flex items-center h-full">
             {bannerMessages.map((message, index) => (
               <span key={index} className="inline-flex items-center">
-                <PixelText text={message} />
+                <DotMatrixText text={message} />
                 {index < bannerMessages.length - 1 && (
-                  <span 
-                    className="text-white px-2 font-mono"
-                    style={{
-                      textShadow: '0 0 2px white, 1px 0 0 white, -1px 0 0 white'
-                    }}
-                  >
-                    •
-                  </span>
+                  <div className="mx-4 flex space-x-1">
+                    <div className="w-1 h-1 rounded-full bg-white opacity-50" />
+                    <div className="w-1 h-1 rounded-full bg-white opacity-50" />
+                    <div className="w-1 h-1 rounded-full bg-white opacity-50" />
+                  </div>
                 )}
               </span>
             ))}
