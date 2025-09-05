@@ -262,7 +262,7 @@ export default function NewsTicker({ highlights }: NewsTickerProps) {
 
   return (
     <div 
-      className="fixed top-44 left-0 right-0 bg-black overflow-hidden z-30 border border-pink-500 relative" 
+      className="fixed top-44 left-0 right-0 bg-black overflow-hidden z-40 relative" 
       style={{ height: '21px' }}
     >
       <div className="w-full relative overflow-hidden h-full">
